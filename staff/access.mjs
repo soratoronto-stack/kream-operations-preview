@@ -27,7 +27,7 @@ export function navigationGroups(pages,role){
  if(combinedRoles.includes(role)){const allowed=visiblePages(role);return navigationGroups(pages,'owner').filter(g=>g.key!=='overview').map(g=>({...g,pages:g.pages.filter(p=>allowed.includes(p[0]))}));}
  if(role!=='owner')return [{key:'role',ko:'',en:'',pages:orderedPages(pages,role).filter(p=>visiblePages(role)?.includes(p[0]))}];
  const groups=[['overview','','',['overview','hr']],['shared-work','','',['tasks']],['stores','매장 운영','Store operations',['team','manual','receiving','order','history','reservations','waste','daily','sop','cash','settlement']],['factory','공장 운영','Factory operations',['factorymanual','factoryreservations','production','dispatch','productionlog','finishedstock','inventory','purchases','costs','materialreceiving','externaldispatch']],['galleria','갤러리아','Galleria',['galleria','galleriaHistory','galleriaSop']],['menu-displays','메뉴 디스플레이','Menu Display',['menudisplay']],['settings','설정','Settings',['catalogreview','accounts','workplaces']]];
- return groups.map(([key,ko,en,ids])=>({key,ko,en,pages:ids.map(id=>pages.find(p=>p[0]===id)).filter(Boolean)}));
+ return groups.filter(([key])=>key!=='shared-work'||pages.some(p=>p[0]==='tasks')).map(([key,ko,en,ids])=>({key,ko,en,pages:ids.map(id=>pages.find(p=>p[0]===id)).filter(Boolean)}));
 }
 
 
