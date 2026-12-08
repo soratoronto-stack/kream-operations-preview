@@ -28,7 +28,7 @@ CREATE OR REPLACE FUNCTION public.kream_list_accounts()
  SET search_path TO ''
 AS $function$
 begin
- if auth.uid() is null or (coalesce(kream_private.current_role(),'') not in ('owner','manager') and not kream_private.is_store_factory_manager()) then raise exception 'Owner access required' using errcode='42501';end if;
+ if auth.uid() is null or (coalesce(kream_private.current_role(),'') not in ('owner','manager','midland_owner') and not kream_private.is_store_factory_manager() and not kream_private.is_account_admin()) then raise exception 'Owner access required' using errcode='42501';end if;
  return (select coalesce(jsonb_agg(x order by x.created_at desc),'[]'::jsonb) from (
  select u.id as user_id,u.email,coalesce(p.display_name,split_part(u.email,'@',1)) as display_name,
  coalesce(p.role,'employee') as role,coalesce(p.active,false) as active,coalesce(p.general_manager,false) as general_manager,
@@ -93,12 +93,13 @@ CREATE OR REPLACE FUNCTION public.kream_review_workplace(request_key uuid, appro
 AS $function$
 declare r public.kream_access_requests; p public.kream_profiles; actor_role text=kream_private.current_role();before_json jsonb;
 begin
- if auth.uid() is null or (actor_role not in ('owner','manager') and not kream_private.is_store_factory_manager() and not kream_private.is_account_admin()) or actor_role is null then raise exception 'Manager required' using errcode='42501';end if;
+ if auth.uid() is null or (actor_role not in ('owner','manager','midland_owner') and not kream_private.is_store_factory_manager() and not kream_private.is_account_admin()) or actor_role is null then raise exception 'Manager required' using errcode='42501';end if;
  select * into r from public.kream_access_requests where id=request_key for update;
  if not found or r.status<>'pending' or approve is null then raise exception 'Request changed' using errcode='40001';end if;
  select * into p from public.kream_profiles where user_id=r.user_id for update;
  if r.user_id=auth.uid() or p.access_blocked or p.role='owner' then raise exception 'Protected account' using errcode='42501';end if;
  if not kream_private.is_account_admin() and (r.location_key='factory' or p.role<>'employee' or not kream_private.can_manage_store(r.location_key)) then raise exception 'Outside managed stores' using errcode='42501';end if;
+ if actor_role='midland_owner' and (r.location_key<>'midland' or not kream_private.can_manage_store('midland')) then raise exception 'Outside Midland staff' using errcode='42501';end if;
  if approve and not exists(select 1 from auth.users where id=r.user_id and email_confirmed_at is not null) then raise exception 'Email verification required' using errcode='22023';end if;
  if approve and r.location_key<>'factory' and not exists(select 1 from public.kream_stores where id=r.location_key and active) then raise exception 'Inactive store' using errcode='22023';end if;
  before_json=to_jsonb(p);
@@ -120,7 +121,7 @@ create or replace function public.kream_block_access(target_user uuid,expected_r
 declare p public.kream_profiles; actor public.kream_profiles; before_json jsonb; affected text[];
 begin
  select * into actor from public.kream_profiles where user_id=auth.uid() and active;
- if actor.user_id is null or actor.role not in ('owner','manager') then raise exception 'Manager required' using errcode='42501';end if;
+ if actor.user_id is null or coalesce(actor.access_blocked,false) or (actor.role not in ('owner','manager','midland_owner') and not kream_private.is_store_factory_manager() and not kream_private.is_account_admin()) then raise exception 'Manager required' using errcode='42501';end if;
  select * into p from public.kream_profiles where user_id=target_user for update;
  if p.user_id is null or p.role='owner' or p.user_id=auth.uid() or (actor.role<>'owner' and not coalesce(actor.account_admin,false) and (p.role not in ('employee','manager') or p.general_manager or (not actor.general_manager and p.role<>'employee'))) then raise exception 'Protected account' using errcode='42501';end if;
  if expected_revision is null or p.permission_revision<>expected_revision then raise exception 'ACCESS_CONFLICT' using errcode='40001';end if;
@@ -129,7 +130,7 @@ begin
  update public.kream_profiles set active=false,access_blocked=true,permission_revision=permission_revision+1 where user_id=target_user;
  update public.kream_access_requests set status='revoked',reviewed_by=auth.uid(),reviewed_at=now() where user_id=target_user and status='pending';
  else
- select coalesce(array_agg(id),array[]::text[]) into affected from public.kream_stores where kream_private.can_manage_store(id);
+ select coalesce(array_agg(id),array[]::text[]) into affected from public.kream_stores where kream_private.can_manage_store(id) and (actor.role<>'midland_owner' or id='midland');
  if not exists(select 1 from public.kream_memberships where user_id=target_user and store_id=any(affected)) and not exists(select 1 from public.kream_access_requests where user_id=target_user and status='pending' and location_key=any(affected)) then raise exception 'Outside managed stores' using errcode='42501';end if;
  delete from public.kream_memberships where user_id=target_user and store_id=any(affected);
  update public.kream_access_requests set status='revoked',reviewed_by=auth.uid(),reviewed_at=now() where user_id=target_user and location_key=any(affected) and status in ('pending','approved');
@@ -217,6 +218,7 @@ grant execute on function public.kream_list_invites() to authenticated;
 create or replace function public.kream_cancel_invite(target_email text) returns void language plpgsql security definer set search_path='' as $$
 declare i public.kream_access_invites;
 begin
+ if auth.uid() is null or not exists(select 1 from public.kream_profiles where user_id=auth.uid() and active and not coalesce(access_blocked,false)) then raise exception 'Manager required' using errcode='42501';end if;
  select * into i from public.kream_access_invites where email=lower(trim(target_email));
  if not found then return; end if;
  if not kream_private.is_account_admin() and (i.invited_by<>auth.uid() and exists(select 1 from unnest(i.locations) k where k='factory' or not kream_private.can_manage_store(k))) then raise exception 'Outside managed stores' using errcode='42501'; end if;
