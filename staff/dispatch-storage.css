@@ -131,3 +131,7 @@
 
 .storage-dispatch .sd-midland-bombs .sd-item-head{justify-content:space-between;gap:6px}
 .storage-dispatch .sd-midland-bombs .sd-bomb-all{margin-left:auto;min-height:28px;padding:4px 8px;border-color:#ed522e;background:#fff7f1;color:#b63f21;font-size:11px;font-weight:650;white-space:nowrap}
+
+.dispatch-cake-reminders{max-width:1100px;margin:10px auto;padding:9px;background:#fff5ef;border:1px solid #e4c9bb;border-radius:10px;box-sizing:border-box}
+.dispatch-cake-reminders h3{font-size:14px;margin:0 0 4px}.dispatch-cake-reminders p{font-size:11px;line-height:1.4;margin:0 0 7px;color:#735b4e}
+.dispatch-cake-reminders table{width:100%;border-collapse:collapse;table-layout:fixed}.dispatch-cake-reminders th,.dispatch-cake-reminders td{border:1px solid #decfc4;padding:4px;text-align:center;overflow-wrap:anywhere;font-size:12px}.dispatch-cake-reminders thead{background:#f5e7de}.dispatch-cake-reminders th:first-child{width:20%;font-weight:650}.dispatch-cake-reminders button{width:100%;min-width:0;min-height:28px;padding:4px 2px;font-size:11px;line-height:1.25;white-space:normal;background:#fffaf7;color:#8b432c;border:1px solid #ddb7a4;border-radius:6px}.dispatch-cake-reminders button:disabled{opacity:.5}
