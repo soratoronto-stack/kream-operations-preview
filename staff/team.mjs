@@ -7,7 +7,7 @@ import {TEAM_STORES, STORE_COLORS, storeLabel, today, addDays, weekStart, weekDa
   lateRecord, clockOutReminder, payPeriod, payrollSummary, tipShiftsFromTimecards, LATE_STRONG, wantHours} from './team-logic.mjs?v=20261202-k3';
 import {splitTips} from './tip-split.mjs?v=20261123-tips1';
 import {fetchTips} from './cash-count.mjs?v=20261125-pr789';
-import {pushState, enablePush, disablePush, PUSH_TOPICS} from './push.mjs?v=20261125-live-push';
+import {pushState, enablePush, disablePush, PUSH_TOPICS} from './push.mjs?v=20261209-shared-tasks';
 import {teamBackend, friendlyError, SCHEDULE_SHEET_URL, SCHEDULE_AUTO_SYNC, SCHEDULE_SHEET_LINK, newId} from './team-data.mjs?v=20261202-k3';
 
 const S = {tab: 'week', week: weekStart(today()), filter: 'all', mine: true, build: false, buildStore: null, edit: null, swapFor: null, punchMsg: null,
@@ -217,7 +217,7 @@ export async function renderTeam(host, c) {
   function pushCard() {
     const P = S.push;
     if (!P) { pushState(c).then(x => { S.push = x; if (S.tab === 'mytime') draw(); }).catch(() => { S.push = {supported: false}; }); return ''; }
-    const mine = PUSH_TOPICS.filter(x => x.roles.includes('staff'));
+    const mine = PUSH_TOPICS.filter(x => x.roles.includes('staff')&&(x.key!=='ops_tasks'||c.profile?.ops_tasks_access));
     return `<div class="tm-card"><h4>🔔 ${t('폰 알림', 'Phone notifications')}</h4><p class="tm-muted">${t('근무 2시간 전, 퇴근 안 찍었을 때, 쉬프트 마켓에 새 근무, 새 스케줄, 내 요청 결과를 알려줘요.', 'Shift in 2 hours, forgot to clock out, new market shifts, new schedule, request results.')}</p>
       ${!P.supported ? `<p class="tm-msg warn">${esc(P.why || t('이 기기·브라우저는 알림을 못 받아요.', 'This device/browser cannot receive notifications.'))}</p>` : P.enabled
         ? `${mine.map(x => `<label style="display:flex;gap:8px;align-items:center;padding:3px 0"><input type="checkbox" data-topic="${x.key}" ${P.topics?.includes(x.key) ? 'checked' : ''} style="width:auto"> ${t(x.ko, x.en)}</label>`).join('')}<div class="tm-row" style="margin-top:8px"><button class="tm-btn small" data-act="pushSave">${t('저장', 'Save')}</button><button class="tm-btn alt small" data-act="pushOff">${t('끄기', 'Turn off')}</button></div>`

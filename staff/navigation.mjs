@@ -4,7 +4,8 @@ shapes.reservations='<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M
 shapes.factoryreservations=shapes.reservations;
 shapes.hr='<path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/><circle cx="16" cy="8" r="2.5"/>';
 shapes.team='<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M7 2v4m10-4v4M3 10h18"/><circle cx="12" cy="16" r="3"/><path d="M12 14.5V16l1 1"/>';
+shapes.tasks='<rect x="4" y="3" width="16" height="19" rx="2"/><path d="M9 3V1h6v2M8 9l2 2 4-4M8 16h8M8 19h6"/>';
 export function lineIcon(key){return '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" focusable="false">'+(shapes[key]||shapes.inventory)+'</svg>';}
-export function navigationTile(p,page,t){const label=p[0]==='productionlog'?t('생산기록','Production records'):p[0]==='waste'?t('폐기기록','Waste records'):t(p[2],p[3]);return `<button data-page="${p[0]}" class="nav-tile ${page===p[0]?'active':''}"${page===p[0]?' aria-current="page"':''}><span class="nav-emoji" aria-hidden="true">${lineIcon(p[0])}</span><span class="nav-label">${label}</span></button>`;}
+export function navigationTile(p,page,t,unread=0){const label=p[0]==='productionlog'?t('생산기록','Production records'):p[0]==='waste'?t('폐기기록','Waste records'):t(p[2],p[3]);return `<button data-page="${p[0]}" class="nav-tile ${page===p[0]?'active':''}"${page===p[0]?' aria-current="page"':''}><span class="nav-emoji" aria-hidden="true">${lineIcon(p[0])}</span><span class="nav-label">${label}</span>${p[0]==='tasks'?`<span class="ops-nav-badge" data-ops-unread ${unread?'':'hidden'}>${Number(unread)||0}</span>`:''}</button>`;}
 
 

@@ -6,6 +6,7 @@ const FUNCTION_URL = 'https://imkhosgnkgwchoyrqczw.supabase.co/functions/v1/krea
 
 // roles: 이 알림을 고를 수 있는 사람 ('manager' = 운영진·매니저·공장 매니저, 'staff' = 모든 직원)
 export const PUSH_TOPICS = [
+  {key:'ops_tasks',ko:'☑ 공유 업무 · 새 내용과 마감',en:'Shared work · updates and deadlines',roles:['staff','manager'],on:false},
   {key: 'order_missing', ko: '🛒 저녁 7시까지 발주 안 한 매장', en: 'Stores with no order by 7pm', roles: ['manager'], on: true},
   {key: 'cash_missing', ko: '💵 밤 10시 반까지 캐시 카운트 안 한 매장', en: 'Cash count not done by 10:30pm', roles: ['manager'], on: true},
   {key: 'late_noshow', ko: '⏰ 지각·미출근 (시작 15분 지나도 출근 안 함)', en: 'Late / no-show (15 min after start)', roles: ['manager'], on: true},

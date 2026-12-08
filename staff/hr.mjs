@@ -7,7 +7,7 @@ import {teamBackend} from './team-data.mjs?v=20261202-k3';
 import {readAllRows} from './read-rows.mjs';
 import {cakeBoard, carriedSet, ORDER_DUE_MIN, CASH_DUE_MIN, orderStatus, missedOrders, soldOut, longSoldOut, staleCounts, factoryOut, lowMaterials, notReceived, attendance, openPunches, scheduleProblems, headline, ORDER_STORES, LONG_OUT_DAYS, STALE_COUNT_DAYS, MISSED_ORDER_DAYS, PEOPLE_DAYS} from './hr-logic.mjs?v=20261201-pr12-reviewed';
 import {renderAccounts} from './accounts.mjs?v=20261209-labels';
-import {pushState, enablePush, disablePush, PUSH_TOPICS} from './push.mjs?v=20261125-live-push';
+import {pushState, enablePush, disablePush, PUSH_TOPICS} from './push.mjs?v=20261209-shared-tasks';
 
 export const HR_ROLES = ['owner', 'manager', 'general_manager', 'manager_factory', 'manager_factory_staff', 'employee_factory_manager', 'factory_manager'];
 export function canUseHR(profile, role) {
@@ -157,7 +157,7 @@ export async function renderHR(host, c) {
     const push = S.push || {};
     const pushBody = `<p class="hr-sub">${t('폰에 알림이 와요: 발주·캐시 카운트 안 했을 때, 지각·미출근, 퇴근 안 찍었을 때, 요청이 들어왔을 때, 공장 재고 부족.', 'Get phone alerts: order or cash count not done, late/no-show, not clocked out, new requests, factory shortages.')}</p>
       ${!push.supported ? `<p class="hr-msg err">${esc(push.why || t('이 기기·브라우저는 알림을 못 받아요.', 'This device/browser cannot receive notifications.'))}</p>` : push.enabled ? `<p class="hr-msg">🔔 ${t('이 기기에서 알림을 받고 있어요.', 'Notifications are on for this device.')}</p>
-        <div>${PUSH_TOPICS.filter(p => p.roles.includes('manager')).map(p => `<label style="display:flex;gap:8px;align-items:center;padding:4px 0"><input type="checkbox" data-topic="${p.key}" ${push.topics?.includes(p.key) ? 'checked' : ''}> ${t(p.ko, p.en)}</label>`).join('')}</div>
+        <div>${PUSH_TOPICS.filter(p => p.roles.includes('manager')&&(p.key!=='ops_tasks'||c.profile?.ops_tasks_access)).map(p => `<label style="display:flex;gap:8px;align-items:center;padding:4px 0"><input type="checkbox" data-topic="${p.key}" ${push.topics?.includes(p.key) ? 'checked' : ''}> ${t(p.ko, p.en)}</label>`).join('')}</div>
         <div style="display:flex;gap:8px;margin-top:8px"><button class="hr-btn" data-act="pushSave">${t('저장', 'Save')}</button><button class="hr-btn alt" data-act="pushOff">${t('이 기기 알림 끄기', 'Turn off on this device')}</button></div>`
         : `<button class="hr-btn" data-act="pushOn">🔔 ${t('이 기기에서 알림 켜기', 'Turn on notifications on this device')}</button>`}
       <p class="hr-muted" style="margin-top:8px">${t('아이폰은 사파리에서 “홈 화면에 추가”로 앱을 설치한 뒤, 그 앱에서 켜야 알림이 와요 (iOS 16.4 이상). 안드로이드는 크롬에서 바로 돼요.', 'On iPhone, add the app to your Home Screen from Safari first and turn it on inside that app (iOS 16.4+). Android works in Chrome.')}</p>`;

@@ -86,7 +86,7 @@ Deno.serve(async (req: Request) => {
   try {
     const cfg=await runtimeConfig();
     if(!cfg?.public_key || !cfg?.private_key || !cfg?.cron_secret) return json({ok:false,ready:false},503);
-    if(req.method==='GET') return json({ok:true,ready:true,version:'20261125-live'});
+    if(req.method==='GET') return json({ok:true,ready:true,version:'20261209-shared-tasks'});
     stage='vapid';
     webpush.setVapidDetails(cfg.subject,cfg.public_key,cfg.private_key);
     const body=await req.json().catch(()=>({}));
@@ -103,7 +103,9 @@ Deno.serve(async (req: Request) => {
     }
     if(!await equalSecret(req.headers.get('x-kream-cron-secret')||'',cfg.cron_secret)) return json({ok:false,error:'Unauthorized'},401);
     stage='snapshot';
-    const plan=pushPlan(await snapshot(new Date()));
+    await db('rpc/kream_ops_enqueue_reminders',{method:'POST',body:'{}'});
+    const shared=await db('rpc/kream_ops_push_plan',{method:'POST',body:'{}'});
+    const plan=[...(body.ops_only?[]:pushPlan(await snapshot(new Date()))),...(shared||[])];
     if(!plan.length)return json({ok:true,planned:0,sent:0,dry_run:!!body.dry_run});
     const users=[...new Set(plan.map(p=>p.user_id))];
     const subs=await db(`kream_push_subscriptions?select=*&user_id=in.(${users.join(',')})`);
@@ -115,7 +117,8 @@ Deno.serve(async (req: Request) => {
       const claimed=await db('rpc/kream_push_claim',{method:'POST',body:JSON.stringify({alert_key:p.key})});
       if(!claimed)continue;
       let delivered=false;
-      for(const sub of mine)if(await send(sub,{title:p.title,body:p.body,url:p.url,tag:p.topic})){sent++;delivered=true;}
+      for(const sub of mine)if(await send(sub,{title:p.title,body:p.body,url:p.url,tag:p.notification_id?`ops-task:${p.notification_id}`:p.topic})){sent++;delivered=true;}
+      if(delivered&&p.notification_id)await db('rpc/kream_ops_push_delivered',{method:'POST',body:JSON.stringify({notification_key:p.notification_id})});
       if(!delivered)await db(`kream_push_sent?key=eq.${encodeURIComponent(p.key)}`,{method:'DELETE'});
     }
     return json({ok:true,planned:plan.length,sent});

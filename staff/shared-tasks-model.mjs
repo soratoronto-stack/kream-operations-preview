@@ -1,0 +1,7 @@
+export const OPS_TOPIC='ops_tasks';
+export const canUseOpsTasks=p=>!!(p?.active&&!p.access_blocked&&p.ops_tasks_access);
+export const canEditOpsTask=(task,p)=>canUseOpsTasks(p)&&!!(p.ops_team||task.created_by===p.user_id||task.assignee_ids?.includes(p.user_id));
+export function torontoDeadlineParts(iso){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(iso));const p=Object.fromEntries(parts.map(x=>[x.type,x.value]));return {date:`${p.year}-${p.month}-${p.day}`,time:`${p.hour}:${p.minute}`};}
+export function opsTaskStatus(task,now=new Date()){if(task.completed_at)return 'done';const due=new Date(task.due_at);if(due<now)return 'overdue';return torontoDeadlineParts(due).date===torontoDeadlineParts(now).date?'today':'open';}
+export function opsTaskList(tasks,filter,userId){return tasks.filter(t=>filter==='done'?!!t.completed_at:!t.completed_at&&(filter!=='mine'||t.assignee_ids.includes(userId))).sort((a,b)=>filter==='done'?String(b.completed_at).localeCompare(String(a.completed_at)):String(a.due_at).localeCompare(String(b.due_at)));}
+export function opsStepsFromText(text,old=[]){const used=new Set();return text.split('\n').map(s=>s.trim()).filter(Boolean).map(label=>{const prior=old.find(s=>s.label===label&&!used.has(s.id));if(prior){used.add(prior.id);return {...prior};}return {id:crypto.randomUUID(),label,done:false};});}
