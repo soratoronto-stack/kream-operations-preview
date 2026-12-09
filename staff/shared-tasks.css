@@ -183,3 +183,8 @@
  .shared-tasks .kt-common-work .kt-tag{font-size:10px;padding:2px 4px;white-space:normal}
  .shared-tasks .kt-common-work .kt-task-bottom{flex-wrap:wrap;gap:3px}
 }
+
+/* Keep edit feedback beside Save, including iOS keyboard/autofill submissions. */
+.shared-tasks .kt-comment-edit-form textarea{color:var(--kt-text);-webkit-text-fill-color:var(--kt-text);opacity:1;min-height:84px;line-height:1.5}
+.shared-tasks .kt-edit-error{font-size:12px;color:var(--kt-red);margin:2px 0;white-space:pre-wrap}
+.shared-tasks .kt-comment-saved{display:block;color:var(--kt-green);margin-top:4px}
