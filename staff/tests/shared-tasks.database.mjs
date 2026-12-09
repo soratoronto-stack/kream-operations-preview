@@ -25,6 +25,7 @@ create table storage.objects(id uuid primary key default gen_random_uuid(),bucke
 alter table storage.objects enable row level security;grant usage on schema storage to authenticated,anon;grant select,insert,delete on storage.objects to authenticated;`);
 await db.exec(await fs.readFile(new URL('../../supabase/changes/shared-ops-ideas.sql',import.meta.url),'utf8'));
 await db.exec(await fs.readFile(new URL('../../supabase/changes/shared-ops-participant-access.sql',import.meta.url),'utf8'));
+await db.exec(await fs.readFile(new URL('../../supabase/changes/shared-ops-comment-edit.sql',import.meta.url),'utf8'));
 const as=async(i)=>{await db.exec('reset role');await one(`select set_config('request.jwt.claim.sub',$1,false)`,[i?uid(i):'']);await db.exec('set role authenticated');};
 const deny=async(sql,args=[],code='42501')=>{try{await one(sql,args);assert.fail('Expected denial');}catch(e){assert.equal(e.code,code,e.message);}};
 await as(10);assert.equal((await one('select public.kream_ops_context()')).allowed,false);
@@ -67,6 +68,15 @@ await as(2);assert.equal((await db.query('select * from storage.objects')).rows.
 await as(6);assert.equal((await db.query('select * from storage.objects')).rows.length,0);await deny('select public.kream_ops_set_like($1,true)',[idea.id]);await deny('select public.kream_ops_post_comment($1,$2,null,$3,$4)',[request(),privateTask.id,'Unauthorized',[]]);
 await as(10);assert.equal((await db.query('select * from public.kream_ops_comment_likes')).rows.length,0);await deny('select public.kream_ops_set_like($1,true)',[idea.id]);await deny('select public.kream_ops_reserve_photo($1,$2)',[request(),privateTask.id]);
 await as(1);await save({key:privateTask.id,rev:privateTask.revision,shared:false,steps:[],assignees:[uid(1)],watchers:[uid(2)]});assert.equal(await one('select step_title from public.kream_ops_task_comments where id=$1',[idea.id]),'Website');
+await as(1);const editCommand=request();let edited=await one('select public.kream_ops_edit_comment($1,$2,$3,$4)',[editCommand,idea.id,'Updated idea',idea.revision]);assert.equal(edited.body,'Updated idea');assert.equal(edited.revision,2);assert.ok(edited.edited_at);assert.equal(edited.created_at,idea.created_at);assert.equal(edited.request_id,idea.request_id);
+const eventCount=await one('select count(*)::int from public.kream_ops_task_events where task_id=$1',[privateTask.id]);assert.equal((await one('select public.kream_ops_edit_comment($1,$2,$3,$4)',[editCommand,idea.id,'Updated idea',idea.revision])).revision,2);assert.equal(await one('select count(*)::int from public.kream_ops_task_events where task_id=$1',[privateTask.id]),eventCount);
+await deny('select public.kream_ops_edit_comment($1,$2,$3,$4)',[request(),idea.id,'Stale overwrite',1],'40001');await deny('select public.kream_ops_edit_comment($1,$2,$3,$4)',[request(),idea.id,'',2],'22023');assert.equal((await one('select public.kream_ops_like_summary($1)',[privateTask.id])).find(x=>x.comment_id===idea.id).count,2);
+await as(2);await deny('select public.kream_ops_edit_comment($1,$2,$3,$4)',[request(),idea.id,'Not my reply',2]);
+await as(10);await deny('select public.kream_ops_edit_comment($1,$2,$3,$4)',[request(),idea.id,'Excluded',2]);
+await as(3);await deny('select public.kream_ops_edit_comment($1,$2,$3,$4)',[request(),idea.id,'Blocked',2]);
+await as(1);const otherReply=(await db.query('select id,revision from public.kream_ops_task_comments where author_id=$1 limit 1',[uid(8)])).rows[0];await deny('select public.kream_ops_edit_comment($1,$2,$3,$4)',[request(),otherReply.id,'Owner cannot impersonate another author',otherReply.revision]);
+let photoEdit=await one('select public.kream_ops_edit_comment($1,$2,$3,$4)',[request(),photoComment.id,'Photo caption',photoComment.revision]);photoEdit=await one('select public.kream_ops_edit_comment($1,$2,$3,$4)',[request(),photoComment.id,'',photoEdit.revision]);assert.equal(photoEdit.body,'');assert.equal(await one('select comment_id from public.kream_ops_comment_photos where id=$1',[photoId]),photoComment.id);
+console.log('PASS author-only reply editing, edit retry deduplication, stale-edit denial, preserved creation date/photos/likes, photo-only captions and blocked/excluded account denial.');
 console.log('PASS item comments, comment/photo retry deduplication, one like per member, unlike, private photo upload binding, draft privacy, attachment ownership and excluded-member denial.');
 console.log('PASS operations team, manager access, employee denial, directory-wide task participation, atomic revisions, retry deduplication, shared-content notifications, Toronto reminders, completion and blocked-account revocation.');
 await db.close();
