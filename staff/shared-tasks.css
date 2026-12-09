@@ -165,3 +165,21 @@
 /* Shared/private filters fit in two compact rows on small phones. */
 .shared-tasks .kt-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(min-width:600px){.shared-tasks .kt-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* Common work uses compact three-column cards, with full titles and no side scroll. */
+.shared-tasks .kt-common-work>.kt-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:stretch}
+.shared-tasks .kt-common-work .kt-task{display:flex;flex-direction:column;padding:10px;min-height:132px;border-radius:11px}
+.shared-tasks .kt-common-work .kt-task-top{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;margin-bottom:7px}
+.shared-tasks .kt-common-work .kt-task-due{overflow-wrap:anywhere;text-align:left}
+.shared-tasks .kt-common-work .kt-task-title{align-items:flex-start;overflow-wrap:anywhere;font-size:14px;line-height:1.4;width:100%;flex:1}
+.shared-tasks .kt-common-work .kt-task-title>span{flex:none}
+.shared-tasks .kt-common-work .kt-task-bottom{width:100%;align-items:flex-end;overflow-wrap:anywhere;font-size:11px;margin-top:8px}
+.shared-tasks .kt-common-work>.kt-list>.kt-board-empty{grid-column:1/-1}
+@media(max-width:480px){
+ .shared-tasks .kt-common-work>.kt-list{gap:6px}
+ .shared-tasks .kt-common-work .kt-task{padding:8px 6px;min-height:135px;border-radius:9px}
+ .shared-tasks .kt-common-work .kt-task-title{font-size:12px;letter-spacing:-.3px}
+ .shared-tasks .kt-common-work .kt-task-top,.shared-tasks .kt-common-work .kt-task-bottom{font-size:10px}
+ .shared-tasks .kt-common-work .kt-tag{font-size:10px;padding:2px 4px;white-space:normal}
+ .shared-tasks .kt-common-work .kt-task-bottom{flex-wrap:wrap;gap:3px}
+}
