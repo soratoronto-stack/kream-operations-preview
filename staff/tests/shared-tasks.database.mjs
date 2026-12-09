@@ -26,6 +26,7 @@ alter table storage.objects enable row level security;grant usage on schema stor
 await db.exec(await fs.readFile(new URL('../../supabase/changes/shared-ops-ideas.sql',import.meta.url),'utf8'));
 await db.exec(await fs.readFile(new URL('../../supabase/changes/shared-ops-participant-access.sql',import.meta.url),'utf8'));
 await db.exec(await fs.readFile(new URL('../../supabase/changes/shared-ops-comment-edit.sql',import.meta.url),'utf8'));
+await db.exec(await fs.readFile(new URL('../../supabase/changes/shared-ops-private-work.sql',import.meta.url),'utf8'));
 const as=async(i)=>{await db.exec('reset role');await one(`select set_config('request.jwt.claim.sub',$1,false)`,[i?uid(i):'']);await db.exec('set role authenticated');};
 const deny=async(sql,args=[],code='42501')=>{try{await one(sql,args);assert.fail('Expected denial');}catch(e){assert.equal(e.code,code,e.message);}};
 await as(10);assert.equal((await one('select public.kream_ops_context()')).allowed,false);
@@ -45,7 +46,7 @@ await deny('select public.kream_ops_check_step($1,$2,$3,false,1)',[request(),tas
 const commentCommand=request();await one('select public.kream_ops_add_comment($1,$2,$3)',[commentCommand,task.id,'New shared information']);await one('select public.kream_ops_add_comment($1,$2,$3)',[commentCommand,task.id,'New shared information']);
 assert.equal((await db.query('select * from public.kream_ops_task_comments')).rows.length,1);
 await as(2);let inbox=(await db.query('select * from public.kream_ops_notifications')).rows;assert.ok(inbox.some(n=>n.kind==='created'));assert.equal(inbox.filter(n=>n.kind==='comment').length,1);
-await as(1);const privateTask=await save({shared:false});await as(8);assert.equal((await db.query('select id from public.kream_ops_tasks where id=$1',[privateTask.id])).rows.length,1);await one('select public.kream_ops_add_comment($1,$2,$3)',[request(),privateTask.id,'Unassigned manager can participate']);
+await as(1);const privateTask=await save({shared:true});await as(8);assert.equal((await db.query('select id from public.kream_ops_tasks where id=$1',[privateTask.id])).rows.length,1);await one('select public.kream_ops_add_comment($1,$2,$3)',[request(),privateTask.id,'Unassigned manager can participate']);
 await as(1);await db.exec('reset role');await db.query(`update public.kream_ops_tasks set created_at='2030-12-01',reminder_changed_at='2030-12-01' where id=$1`,[task.id]);
 assert.ok(await one("select public.kream_ops_enqueue_reminders('2030-12-09T14:01:00Z')")>0);assert.equal(await one("select public.kream_ops_enqueue_reminders('2030-12-09T14:01:00Z')"),0);
 assert.ok(await one("select public.kream_ops_enqueue_reminders('2030-12-10T22:01:00Z')")>0);
@@ -67,7 +68,7 @@ await as(1);const photoComment=await one('select public.kream_ops_post_comment($
 await as(2);assert.equal((await db.query('select * from storage.objects')).rows.length,1);assert.equal((await one('select public.kream_ops_like_summary($1)',[privateTask.id])).find(x=>x.comment_id===idea.id).count,2);
 await as(6);assert.equal((await db.query('select * from storage.objects')).rows.length,0);await deny('select public.kream_ops_set_like($1,true)',[idea.id]);await deny('select public.kream_ops_post_comment($1,$2,null,$3,$4)',[request(),privateTask.id,'Unauthorized',[]]);
 await as(10);assert.equal((await db.query('select * from public.kream_ops_comment_likes')).rows.length,0);await deny('select public.kream_ops_set_like($1,true)',[idea.id]);await deny('select public.kream_ops_reserve_photo($1,$2)',[request(),privateTask.id]);
-await as(1);await save({key:privateTask.id,rev:privateTask.revision,shared:false,steps:[],assignees:[uid(1)],watchers:[uid(2)]});assert.equal(await one('select step_title from public.kream_ops_task_comments where id=$1',[idea.id]),'Website');
+await as(1);await save({key:privateTask.id,rev:privateTask.revision,shared:true,steps:[],assignees:[uid(1)],watchers:[uid(2)]});assert.equal(await one('select step_title from public.kream_ops_task_comments where id=$1',[idea.id]),'Website');
 await as(1);const editCommand=request();let edited=await one('select public.kream_ops_edit_comment($1,$2,$3,$4)',[editCommand,idea.id,'Updated idea',idea.revision]);assert.equal(edited.body,'Updated idea');assert.equal(edited.revision,2);assert.ok(edited.edited_at);assert.equal(edited.created_at,idea.created_at);assert.equal(edited.request_id,idea.request_id);
 const eventCount=await one('select count(*)::int from public.kream_ops_task_events where task_id=$1',[privateTask.id]);assert.equal((await one('select public.kream_ops_edit_comment($1,$2,$3,$4)',[editCommand,idea.id,'Updated idea',idea.revision])).revision,2);assert.equal(await one('select count(*)::int from public.kream_ops_task_events where task_id=$1',[privateTask.id]),eventCount);
 await deny('select public.kream_ops_edit_comment($1,$2,$3,$4)',[request(),idea.id,'Stale overwrite',1],'40001');await deny('select public.kream_ops_edit_comment($1,$2,$3,$4)',[request(),idea.id,'',2],'22023');assert.equal((await one('select public.kream_ops_like_summary($1)',[privateTask.id])).find(x=>x.comment_id===idea.id).count,2);
@@ -79,4 +80,30 @@ let photoEdit=await one('select public.kream_ops_edit_comment($1,$2,$3,$4)',[req
 console.log('PASS author-only reply editing, edit retry deduplication, stale-edit denial, preserved creation date/photos/likes, photo-only captions and blocked/excluded account denial.');
 console.log('PASS item comments, comment/photo retry deduplication, one like per member, unlike, private photo upload binding, draft privacy, attachment ownership and excluded-member denial.');
 console.log('PASS operations team, manager access, employee denial, directory-wide task participation, atomic revisions, retry deduplication, shared-content notifications, Toronto reminders, completion and blocked-account revocation.');
+// A manager's personal work must remain invisible even to the owner/operations team.
+await as(8);const personalCommand=request();let personal=await save({command:personalCommand,shared:false,assignees:[uid(8)],watchers:[],title:'Private manager work'});
+assert.equal((await save({command:personalCommand,shared:false,assignees:[uid(8)],watchers:[]})).id,personal.id);
+await deny('select public.kream_ops_save_task($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)',[request(),personal.id,personal.revision,'Expose private','','all','2030-12-10','18:00',[uid(8)],[],[],JSON.stringify([]),true],'22023');
+try{await save({shared:false,assignees:[uid(8)],watchers:[uid(1)]});assert.fail('Private followers must be rejected')}catch(e){assert.equal(e.code,'22023')}
+try{await save({shared:false,assignees:[uid(1)],watchers:[]});assert.fail('Private other assignee must be rejected')}catch(e){assert.equal(e.code,'22023')}
+personal=await save({key:personal.id,rev:personal.revision,shared:false,assignees:[uid(8)],watchers:[],title:'Updated personal work'});
+const privateReply=await one('select public.kream_ops_post_comment($1,$2,$3,$4,$5)',[request(),personal.id,'a','Private reply',[]]);
+const privatePhoto=await one('select public.kream_ops_reserve_photo($1,$2)',[request(),personal.id]);
+await db.query("insert into storage.objects(bucket_id,name,owner,owner_id,metadata) values('kream-ops-photos',$1,$2,$3,$4)",[privatePhoto.object_path,uid(8),uid(8),JSON.stringify({mimetype:'image/jpeg',size:1000})]);
+await one('select public.kream_ops_post_comment($1,$2,$3,$4,$5)',[request(),personal.id,'a','Private photo',[privatePhoto.id]]);
+assert.equal((await db.query('select id from public.kream_ops_tasks where id=$1',[personal.id])).rows.length,1);
+for(const user of [1,2,5,6,10]){await as(user);
+ for(const [table,key] of [['kream_ops_tasks','id'],['kream_ops_task_comments','task_id'],['kream_ops_task_events','task_id'],['kream_ops_comment_photos','task_id'],['kream_ops_notifications','task_id']])assert.equal((await db.query('select * from public.'+table+' where '+key+'=$1',[personal.id])).rows.length,0);
+ assert.equal((await db.query('select id from storage.objects where name=$1',[privatePhoto.object_path])).rows.length,0);
+ await deny('select public.kream_ops_post_comment($1,$2,null,$3,$4)',[request(),personal.id,'Intrusion',[]]);
+ await deny('select public.kream_ops_edit_comment($1,$2,$3,$4)',[request(),privateReply.id,'Intrusion',1]);
+ await deny('select public.kream_ops_set_like($1,true)',[privateReply.id]);
+ await deny('select public.kream_ops_complete_task($1,$2,true,$3)',[request(),personal.id,personal.revision]);
+}
+await db.exec('reset role');assert.equal(await one('select count(*)::int from public.kream_ops_notifications where task_id=$1',[personal.id]),0);
+await db.query("update public.kream_ops_tasks set created_at='2030-12-01',reminder_changed_at='2030-12-01' where id=$1",[personal.id]);
+await one("select public.kream_ops_enqueue_reminders('2030-12-09T14:01:00Z')");
+const recipients=(await db.query("select distinct user_id from public.kream_ops_notifications where task_id=$1",[personal.id])).rows.map(r=>r.user_id);assert.deepEqual(recipients,[uid(8)]);
+await as(8);await one('select public.kream_ops_check_step($1,$2,$3,true,$4)',[request(),personal.id,'a',personal.revision]);
+console.log('PASS private work: creator-only rows, comments, photos, events, RPCs, reminders; owner/team denial; fixed visibility; existing shared work preserved.');
 await db.close();
