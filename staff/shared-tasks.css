@@ -133,3 +133,22 @@
 @media(pointer:coarse){.shared-tasks .kt-like{min-height:36px}.shared-tasks .kt-discussion-form textarea{font-size:16px}}
 
 .shared-tasks .kt-store-board{background:var(--kt-green-soft)}
+/* Tighter progress and discussion spacing, with the same readable text sizes. */
+.shared-tasks .kt-detail-title{margin:4px 0 8px}
+.shared-tasks .kt-info{padding:9px;margin-bottom:8px}
+.shared-tasks .kt-inline-actions{margin:6px 0 8px}
+.shared-tasks .kt-section-heading{margin-top:6px}
+.shared-tasks .kt-checklist{margin:4px 0 8px}
+.shared-tasks .kt-checklist>li{padding-bottom:4px}
+.shared-tasks .kt-checklist>li>label{padding:5px 0;min-height:32px;gap:7px}
+.shared-tasks .kt-item-discussion{margin:0 0 0 27px}
+.shared-tasks .kt-item-discussion>summary{padding:2px 0;min-height:24px}
+.shared-tasks .kt-item-comments{padding:0}
+.shared-tasks .kt-comment{padding:5px 0}
+.shared-tasks .kt-comment-body{margin:3px 0}
+.shared-tasks .kt-like{margin:3px 0 1px}
+.shared-tasks .kt-comment-photos,.shared-tasks .kt-photo-drafts{gap:4px;margin:4px 0}
+.shared-tasks .kt-discussion-form{gap:3px;margin:4px 0}
+.shared-tasks .kt-discussion-form textarea{min-height:48px;padding:6px 8px}
+.shared-tasks .kt-discussion-actions{gap:5px}
+.shared-tasks .kt-help{margin-top:4px}
