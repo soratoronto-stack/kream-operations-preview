@@ -86,3 +86,21 @@
 
 .shared-tasks{padding:0}.shared-tasks .kt-phone{max-width:760px;border:0;border-radius:0;box-shadow:none}.shared-tasks .kt-brand{padding:8px 0 12px}.shared-tasks .kt-main{padding:12px 0}.shared-tasks .kt-push-state{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0 12px;color:var(--kt-muted);font-size:12px}.shared-tasks .kt-push-state button{flex:none}.shared-tasks .kt-unread{position:absolute;right:2px;top:0px;padding:1px 4px;min-width:17px;border-radius:9px;background:var(--kt-orange);color:var(--kt-on-orange);font-size:10px}.shared-tasks .kt-error{white-space:pre-wrap;color:var(--kt-red);padding:8px 0;font-size:13px}.shared-tasks .kt-toast{padding:10px 0 0}.shared-tasks .kt-options{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px}.shared-tasks .kt-options label{min-height:36px;font-size:13px}.shared-tasks .kt-options small{font-size:10px;color:var(--kt-muted)}.shared-tasks .kt-share{display:flex;align-items:center;gap:8px;font-size:13px}.shared-tasks .kt-notification.is-unread{border-color:var(--kt-orange)}.shared-tasks .kt-history{margin-top:14px;color:var(--kt-muted);font-size:12px}.shared-tasks .kt-history p{padding:8px 0;border-bottom:1px solid var(--kt-line)}.shared-tasks .kt-task-bottom>span:last-child{flex:none}.shared-tasks .kt-form:has(button:disabled) input,.shared-tasks .kt-form:has(button:disabled) textarea,.shared-tasks .kt-form:has(button:disabled) select{pointer-events:none;opacity:.7}
 .nav-tile .ops-nav-badge{font-size:10px;line-height:1.4;background:#e94c29;color:white;border-radius:8px;padding:1px 4px;margin-left:3px}.nav-tile .ops-nav-badge[hidden]{display:none}
+
+/* Four location boards; two columns on phones keep task titles readable. */
+.shared-tasks .kt-phone.kt-board-view{max-width:1200px}
+.shared-tasks .kt-store-boards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+.shared-tasks .kt-store-board{min-width:0;border:1px solid var(--kt-line);border-radius:12px;background:var(--kt-paper);overflow:hidden}
+.shared-tasks .kt-board-heading{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:10px 9px;background:var(--kt-orange-soft);border-bottom:1px solid var(--kt-line);color:var(--kt-text)}
+.shared-tasks .kt-board-heading h3{font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.shared-tasks .kt-board-heading>span{flex:none;font-size:11px;color:var(--kt-muted)}
+.shared-tasks .kt-store-board>.kt-list{padding:7px;gap:7px}
+.shared-tasks .kt-board-empty{padding:18px 3px;font-size:11px;color:var(--kt-muted);text-align:center}
+.shared-tasks .kt-store-board .kt-task{padding:8px 7px;border-radius:8px}
+.shared-tasks .kt-store-board .kt-task-top{display:block;margin-bottom:5px;font-size:10px}
+.shared-tasks .kt-store-board .kt-task-due{display:block;margin-top:4px;overflow-wrap:anywhere}
+.shared-tasks .kt-store-board .kt-task-title{font-size:13px;line-height:1.4;overflow-wrap:anywhere;align-items:start}
+.shared-tasks .kt-store-board .kt-task-bottom{font-size:10px;align-items:start;overflow-wrap:anywhere}
+.shared-tasks .kt-common-work{margin-top:14px}
+.shared-tasks .kt-common-work>.kt-board-heading{border-radius:9px;margin-bottom:8px}
+@media(min-width:900px){.shared-tasks .kt-store-boards{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}}
