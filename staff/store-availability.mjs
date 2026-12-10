@@ -1,4 +1,4 @@
-import {storeOrderUnit} from './store-order-units.mjs?v=20261203-midland-units';
+import {storeOrderUnit} from './store-order-units.mjs?v=20261210-herb-bunch';
 // Ordering visibility only. Keep the full catalog for production and history.
 export function availableForStore(product, store) {
   if(product.id==='cash-envelope'&&store==='midland')return false;
