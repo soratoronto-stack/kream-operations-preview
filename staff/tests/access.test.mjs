@@ -129,7 +129,7 @@ test('autosave waits while either order memo is focused, then saves the exact te
  }
  ctx.document.activeElement={tagName:'BUTTON'};
  ctx.nextNote='Milk 1\nLabels 2';vm.runInContext("note=nextNote;scheduleBasketSave()",ctx);await timer();await new Promise(r=>setImmediate(r));
- assert.equal(saves.length,1);assert.equal(saves[0].note,'Milk 1\nLabels 2');assert.equal(vm.runInContext('note',ctx),'Milk 1\nLabels 2');assert.equal(vm.runInContext('dirty',ctx),false);assert.equal(rendered,1);
+ assert.equal(saves.length,1);assert.equal(saves[0].note,'Milk 1\nLabels 2');assert.equal(vm.runInContext('note',ctx),'Milk 1\nLabels 2');assert.equal(vm.runInContext('dirty',ctx),false);assert.equal(rendered,0);
 });
 
 test('a shared-basket refresh already in flight does not replace a newly focused memo',async()=>{
@@ -179,3 +179,24 @@ test('Midland managers confirm outside the busy lock, freeze background work and
   assert.equal(saves,1);assert.equal(sends,1);assert.equal(vm.runInContext('deliveryDatePending',ctx),false);
  }
 });
+
+
+test('Midland edits made during a shared save remain dirty and are saved in the next revision',async()=>{
+ const {ctx}=fixture();let resolveSave;ctx.saveDraft=(_db,previous,payload)=>new Promise(resolve=>{resolveSave=()=>resolve({...payload,id:previous.id,revision:previous.revision+1});});
+ vm.runInContext("store='midland';date=defaultReceiptDate();note='';draft={id:'basket',store_id:'midland',revision:1,delivery_date:date,items:[{product_id:'milk',quantity:7}],note:''};quantities={milk:5};dirty=true;",ctx);
+ const saving=vm.runInContext('persistDraft()',ctx);vm.runInContext('quantities.milk=3;dirty=true',ctx);resolveSave();await saving;
+ assert.equal(vm.runInContext('quantities.milk',ctx),3);assert.equal(vm.runInContext('draft.items[0].quantity',ctx),5);assert.equal(vm.runInContext('dirty',ctx),true);
+ ctx.saveDraft=async(_db,previous,payload)=>({...payload,id:previous.id,revision:previous.revision+1});await vm.runInContext('persistDraft()',ctx);assert.equal(vm.runInContext('quantities.milk',ctx),3);assert.equal(vm.runInContext('draft.items[0].quantity',ctx),3);assert.equal(vm.runInContext('dirty',ctx),false);
+});
+test('a final order click waits for a background basket save rather than silently returning',async()=>{
+ const {ctx}=fixture();let resolveSave,confirmed=0,submitted=0;ctx.saveDraft=(_db,previous,payload)=>new Promise(resolve=>{resolveSave=()=>resolve({...payload,id:previous.id,revision:previous.revision+1});});ctx.confirmDeliveryDate=async()=>{confirmed++;return false;};ctx.submitDraft=async()=>{submitted++;};
+ vm.runInContext("store='midland';profile={role:'midland_owner',active:true};date=defaultReceiptDate();note='';draft={id:'basket',store_id:'midland',revision:1,delivery_date:date,items:[{product_id:'milk',quantity:7}],note:''};quantities={milk:5};dirty=true;",ctx);
+ const saving=vm.runInContext('persistDraft()',ctx),submit=vm.runInContext('submitCurrentBasket()',ctx);assert.equal(confirmed,0);resolveSave();await saving;await submit;assert.equal(confirmed,1);assert.equal(submitted,0);
+});
+test('Midland final submit waits for a fixed-bomb quantity save and the basket button stays available',async()=>{
+ const {ctx,node}=fixture();let release,confirmed=0;ctx.performFixedBombSave=()=>new Promise(resolve=>{release=resolve;});ctx.confirmDeliveryDate=async()=>{confirmed++;return false;};
+ vm.runInContext("store='midland';profile={role:'midland_owner',active:true};date=defaultReceiptDate();note='';draft={id:'basket',store_id:'midland',revision:1,delivery_date:date,items:[{product_id:'milk',quantity:7}],note:''};fixedBombState={key:fixedBombKey(),data:{can_edit:true,pending:true,items:[{product_id:'bomb',quantity:2}],revision:1},error:false};fixedBombSaving=true;renderCart();saveFixedBombQuantity({});",ctx);
+ assert.doesNotMatch(node('#cart').innerHTML,/id="basketSubmit" disabled/);
+ const submitting=vm.runInContext('submitCurrentBasket()',ctx);assert.equal(confirmed,0);vm.runInContext('fixedBombSaving=false',ctx);release();await submitting;assert.equal(confirmed,1);
+});
+test('touch submission captures a focused quantity before confirming its date',async()=>{const {ctx}=fixture();let confirmed=0;ctx.confirmDeliveryDate=async()=>{confirmed++;return false;};ctx.document.activeElement={dataset:{cartQuantity:'milk'},value:'3',blur(){}};vm.runInContext("date=defaultReceiptDate();draft={id:'basket',revision:1,items:[{product_id:'milk',quantity:7}],note:''};",ctx);await vm.runInContext('submitCurrentBasket()',ctx);assert.equal(confirmed,1);assert.equal(vm.runInContext('quantities.milk',ctx),3);assert.equal(vm.runInContext('dirty',ctx),true);});

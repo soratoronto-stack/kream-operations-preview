@@ -31,3 +31,5 @@ test('confirmation is independent of native showModal and survives cleanup error
  f.elements.find(e=>e.tag==='button'&&e.className==='primary').onclick();
  assert.equal(await pending,true);
 });
+
+test('mobile pointer confirm continues without a later click and is idempotent',async()=>{const f=documentFixture(),pending=confirmDeliveryDate('2099-01-01',{doc:f.doc}),yes=f.elements.find(e=>e.tag==='button'&&e.className==='primary');let prevented=false;yes.onpointerdown({pointerType:'touch',isPrimary:true,button:0,preventDefault(){prevented=true;}});yes.onclick();assert.equal(await pending,true);assert.equal(prevented,true);});

@@ -17,7 +17,7 @@ export function confirmDeliveryDate(value,{lang='ko',doc=document,actionLabel}={
    resolve(accepted);
    try{overlay.remove();}catch{/* Cleanup cannot block an acknowledged click. */}
   };
-  yes.onclick=()=>finish(true);change.onclick=()=>finish(false);
+  yes.onclick=()=>finish(true);yes.onpointerdown=event=>{if(event.pointerType==='touch'&&event.isPrimary!==false&&event.button===0){event.preventDefault();finish(true);}};change.onclick=()=>finish(false);
   overlay.onkeydown=event=>{if(event.key==='Escape'){event.preventDefault();finish(false);}else if(event.key==='Tab'){event.preventDefault();(doc.activeElement===change?yes:change).focus();}};
   change.focus();
  });
