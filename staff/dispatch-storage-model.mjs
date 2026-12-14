@@ -1,7 +1,7 @@
 import {halfBoxCount,displayQuantity,inputQuantity} from './packing.mjs?v=20261119-memo-items';
 import {sortCatalog} from './order-layout.mjs?v=20261119-garnish-sequence';
 
-export const storageZones=[['chilled-desserts','냉장 디저트','Chilled desserts'],['chilled-ingredients','냉장 음료재료','Chilled drink ingredients'],['frozen','냉동','Frozen'],['supplies','포장·소모품','Packaging & supplies'],['ambient','상온','Ambient'],['unassigned','보관장소 확인','Check storage location'],['midland','미드랜드 크림밤','Midland Kream Bombs']];
+export const storageZones=[['chilled-desserts','냉장 디저트','Chilled desserts'],['frozen','냉동','Frozen'],['ambient','상온','Ambient'],['chilled-ingredients','냉장 음료재료','Chilled drink ingredients'],['supplies','포장·소모품','Packaging & supplies'],['unassigned','보관장소 확인','Check storage location'],['midland','미드랜드 크림밤','Midland Kream Bombs']];
 const compact=s=>String(s||'').replace(/\s/g,'');
 export function storageLocationNote(p,lang='ko'){
  return compact(p.name_ko)==='삼각김밥라벨스티커'?(lang==='en'?'Office':'사무실'):'';
