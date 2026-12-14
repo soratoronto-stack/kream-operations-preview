@@ -9,6 +9,8 @@ export function storageLocationNote(p,lang='ko'){
 export function storageZone(p,store){
  const n=compact(p.name_ko),g=compact(p.subgroup),cat=compact(p.category);
  if(g==='크림밤')return store==='midland'?'midland':'unassigned';
+ // Croissant cookies are prepared at ambient temperature, including legacy group names.
+ if(g==='미니크루아상'||/크로[와아]상쿠키|크루아상쿠키/.test(n)||/croissant\s*cookies?/i.test(String(p.name_en||'')))return 'ambient';
  if(g==='사워도우'||/사워도우$/.test(n)||/sourdough$/i.test(String(p.name_en||'').trim()))return 'ambient';
  // Confirmed locations override broad packaging, dessert and powder groups.
  if(storageLocationNote(p))return 'ambient';
