@@ -81,3 +81,12 @@ test('all croissant cookie flavors are ambient while ordinary cookies and mini s
  assert.equal(storageZone({name_ko:'다크 초코 쿠키',subgroup:'쿠키'},'finch'),'frozen');
  assert.equal(storageZone({name_ko:'플레인 미니 스콘',subgroup:'미니스콘'},'finch'),'frozen');
 });
+
+test('financier retail sets are ambient across stores and retain their pack quantity',()=>{
+ const p={id:'set',name_ko:'휘낭시에 세트 (6ea)',name_en:'Financier set (6ea)',subgroup:'휘낭시에',order_unit:'pack'};
+ for(const store of ['downtown','midland','richmond-hill','finch','galleria-yorkmills'])assert.equal(storageZone(p,store),'ambient');
+ assert.equal(storageZone({name_en:'Financier Set (6 pcs)'},'finch'),'ambient');
+ const {rows}=buildStorageRows([{id:'set-order',store_id:'galleria-yorkmills',delivery_date:date,status:'submitted',kream_order_items:[{product_id:'set',order_unit:'pack',quantity:6}]}],[p],[],date);
+ assert.equal(rows[0].zone,'ambient');assert.equal(rows[0].total,6);assert.equal(rows[0].order_unit,'pack');
+ assert.equal(storageZone({name_ko:'플레인 휘낭시에',subgroup:'휘낭시에'},'finch'),'frozen');
+});
