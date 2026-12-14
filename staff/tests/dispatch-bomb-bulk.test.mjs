@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {renderStorageDispatch,clearStorageDispatch} from '../dispatch-storage.mjs';import {stopWorkflows} from '../workflow-shared.mjs?v=20261126-approved-layout';
+import {renderStorageDispatch,clearStorageDispatch} from '../dispatch-storage.mjs';import {stopWorkflows} from '../workflow-shared.mjs?v=20261214-yorkmills';
 class Host{
  constructor(){this.nodes=[];this.isConnected=true;this.status={textContent:''};}
  set innerHTML(html){this.html=html;this.nodes=[...html.matchAll(/<(button|input|textarea)\b([^>]*)>/g)].map(([,tag,attrs])=>{const a=Object.fromEntries([...attrs.matchAll(/([\w-]+)="([^"]*)"/g)].map(m=>[m[1],m[2]]));return {attrs:a,dataset:Object.fromEntries(Object.entries(a).filter(([k])=>k.startsWith('data-')).map(([k,v])=>[k.slice(5).replace(/-([a-z])/g,(_,s)=>s.toUpperCase()),v])),value:a.value||'',disabled:/\bdisabled\b/.test(attrs),classList:{toggle(){}},hasAttribute:k=>k in a,setAttribute(k,v){a[k]=v},setCustomValidity(){}};});}
