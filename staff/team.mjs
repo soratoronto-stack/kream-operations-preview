@@ -1,3 +1,4 @@
+import {needsClockoutRecovery,validateRecoveredTimes} from './clockout-recovery.mjs?v=20261214-clockout-recovery';
 // 📅 스케줄 (1·3·4호점) — Homebase 같은 근무 관리
 // 출퇴근(POS 100m 안에서만), 이번 주 스케줄(매장별 색), 매니저 스케줄 짜기(자동 채우기·게시),
 // 가능 시간, 휴가(미리 신청), 교대·대타, 근무기록(지각·초과근무·CSV), 요청 승인, 매장 설정. 팁은 Cash$에서 이 출퇴근 시간으로 나눠요.
@@ -8,7 +9,7 @@ import {TEAM_STORES, STORE_COLORS, storeLabel, today, addDays, weekStart, weekDa
 import {splitTips} from './tip-split.mjs?v=20261123-tips1';
 import {fetchTips} from './cash-count.mjs?v=20261125-pr789';
 import {pushState, enablePush, disablePush, PUSH_TOPICS} from './push.mjs?v=20261209-shared-tasks';
-import {teamBackend, friendlyError, SCHEDULE_SHEET_URL, SCHEDULE_AUTO_SYNC, SCHEDULE_SHEET_LINK, newId} from './team-data.mjs?v=20261202-k3';
+import {teamBackend, friendlyError, SCHEDULE_SHEET_URL, SCHEDULE_AUTO_SYNC, SCHEDULE_SHEET_LINK, newId} from './team-data.mjs?v=20261214-clockout-recovery';
 
 const S = {tab: 'week', week: weekStart(today()), filter: 'all', mine: true, build: false, buildStore: null, edit: null, swapFor: null, punchMsg: null,
   msg: '', err: false, busy: false, data: null, api: null, clockStore: null, tsFrom: null, tsTo: null, tsStore: 'all', tcEdit: null, av: null, setStore: null, setDraft: null, fix: null, pay: null, push: null};
@@ -159,6 +160,7 @@ export async function renderTeam(host, c) {
       body = `<p style="margin:0 0 8px">🟢 <b>${t('근무 중', 'Clocked in')}</b> · ${esc(storeLabel(card.store_id, lang))} · ${esc(fmtTime(localParts(card.clock_in).min, lang))}${t('부터', ' start')} · <b>${workedHours(card)}h</b>${br ? ` · ☕ ${t('휴식 중', 'On break')}` : ''}</p>
         <div class="tm-grid2"><button class="tm-btn alt tm-big" data-act="punch" data-k="${br ? 'break_end' : 'break_start'}" ${S.busy ? 'disabled' : ''}>${br ? t('☕ 휴식 끝', '☕ End break') : t('☕ 휴식 시작', '☕ Start break')}</button>
         <button class="tm-btn red tm-big" data-act="punch" data-k="out" ${S.busy ? 'disabled' : ''}>${t('퇴근하기', 'Clock out')}</button></div>`;
+      if(needsClockoutRecovery(card))body=`<p class="tm-msg warn">${t('출근 후 18시간이 지나 실제 퇴근 시간 확인이 필요해요. 지금 시간으로 저장하지 않고 매니저에게 확인을 요청해요.','More than 18 hours have passed. Enter your actual clock-out time for manager review instead of recording the current time.')}</p><p>${esc(fmtDate(tcDate(card),lang))} · ${esc(storeLabel(card.store_id,lang))}</p><button class="tm-btn red tm-big" data-act="recoverOut" ${S.busy?'disabled':''}>${t('퇴근 시간 입력하기','Enter clock-out time')}</button>`;
     } else {
       body = `${todays.length ? `<p style="margin:0 0 8px">${t('오늘 근무', 'Today')}: ${todays.map(s => `<b>${esc(fmtRange(s.start_min, s.end_min, lang))}</b> ${esc(storeLabel(s.store_id, lang))}`).join(', ')}</p>` : `<p class="tm-muted" style="margin:0 0 8px">${t('오늘 스케줄된 근무가 없어요', 'No shift scheduled today')}</p>`}
         ${stores.length > 1 ? `<label class="f">${t('매장', 'Store')}<select data-in="clockStore">${stores.map(s => `<option value="${s}" ${s === S.clockStore ? 'selected' : ''}>${esc(storeLabel(s, lang))}</option>`).join('')}</select></label>` : ''}
@@ -173,9 +175,10 @@ export async function renderTeam(host, c) {
   async function punch(kind) {
     if (S.busy) return;
     const card = myCard(), st = card ? card.store_id : S.clockStore;
+    if(kind==='out'&&needsClockoutRecovery(card)){openRecovery(card);return;}
     S.busy = true; S.punchMsg = null; draw();
     let pos = null;
-    try { pos = await getPos(); }
+    try { if(kind==='in')pos = await getPos(); }
     catch (e) {
       if (kind === 'in') { S.busy = false; S.punchMsg = {kind: 'far', text: e.message === 'LOCATION_DENIED' ? t('🚫 위치 권한이 꺼져 있어요. 브라우저/폰 설정에서 이 사이트의 위치를 허용한 뒤 다시 눌러 주세요.', '🚫 Location is blocked. Allow location for this site in your browser/phone settings, then try again.') : t('🚫 위치를 못 찾았어요. 잠시 후 다시 눌러 주세요.', '🚫 Could not get your location. Please try again.')}; draw(); return; }
     }
@@ -225,17 +228,24 @@ export async function renderTeam(host, c) {
       <p class="tm-muted">${t('아이폰은 사파리 → 공유 → “홈 화면에 추가”로 앱을 설치한 뒤, 그 앱에서 켜 주세요.', 'iPhone: Safari → Share → Add to Home Screen, then turn on inside that app.')}</p></div>`;
   }
 
+  function openRecovery(card){
+   if(!card)return;S.tab='mytime';
+   if((D().fixes||[]).some(f=>f.timecard_id===card.id&&f.status==='pending')){S.fix=null;S.punchMsg={kind:'late',text:t('이미 퇴근 시간 확인을 요청했어요. 매니저 승인 후 적용돼요.','A time correction is already awaiting manager approval.')};draw();return;}
+   S.fix={timecard_id:card.id,store_id:card.store_id,date:tcDate(card),in:localParts(card.clock_in).min,out:null,outDate:tcDate(card),brk:Math.round(breakMinutes({...card,breaks:(card.breaks||[]).filter(b=>b.end)})),reason:t('퇴근 버튼을 누르는 것을 잊었어요.','Forgot to clock out.'),recovery:true,originalIn:card.clock_in};S.punchMsg=null;draw();host.querySelector('.tm-edit')?.scrollIntoView({block:'center'});
+  }
+
   // ── 내 출퇴근 · 시간 고치기 요청 ─────────────────────
   const fixStatus = {pending: t('⏳ 매니저 확인 중', '⏳ Manager reviewing'), approved: t('✅ 적용됨', '✅ Applied'), denied: t('❌ 거절', '❌ Denied'), cancelled: t('취소됨', 'Cancelled')};
   function myTimeHtml() {
-    const cards = D().timecards.filter(tc => tc.user_id === me && tcDate(tc) >= addDays(today(), -31)).sort((a, b) => b.clock_in.localeCompare(a.clock_in));
+    const cards = D().timecards.filter(tc => tc.user_id === me && (!tc.clock_out || tcDate(tc) >= addDays(today(), -31))).sort((a, b) => b.clock_in.localeCompare(a.clock_in));
     const fixes = (D().fixes || []).filter(f => f.user_id === me).sort((a, b) => b.created_at.localeCompare(a.created_at));
     const tm = v => v ? fmtTime(localParts(v).min, lang) : '—';
     const f = S.fix;
     const form = f ? `<div class="tm-card tm-edit"><h4>${f.timecard_id ? t('출퇴근 시간 고치기 요청', 'Request a time fix') : t('빠진 출퇴근 요청', 'Request a missing punch')}</h4>
-      <div class="tm-grid2"><label class="f">${t('날짜', 'Date')}<input type="date" data-fx="date" value="${f.date}" max="${today()}" min="${addDays(today(), -31)}"></label>
+      <div class="tm-grid2"><label class="f">${t('날짜', 'Date')}<input type="date" data-fx="date" value="${f.date}" max="${today()}" min="${f.recovery?f.date:addDays(today(), -31)}" ${f.recovery?'disabled':''}></label>
       <label class="f">${t('매장', 'Store')}<select data-fx="store" ${f.timecard_id ? 'disabled' : ''}>${stores.map(st => `<option value="${st}" ${st === f.store_id ? 'selected' : ''}>${esc(storeLabel(st, lang))}</option>`).join('')}</select></label></div>
-      <div class="tm-grid3"><label class="f">${t('출근', 'In')}<input type="time" data-fx="in" value="${timeValue(f.in)}"></label><label class="f">${t('퇴근', 'Out')}<input type="time" data-fx="out" value="${f.out == null ? '' : timeValue(f.out)}"></label><label class="f">${t('휴식(분)', 'Break (min)')}<input type="number" min="0" max="240" data-fx="brk" value="${f.brk}"></label></div>
+      <div class="tm-grid3"><label class="f">${t('출근', 'In')}<input type="time" data-fx="in" value="${timeValue(f.in)}" ${f.recovery?'disabled':''}></label><label class="f">${t('퇴근', 'Out')}<input type="time" data-fx="out" value="${f.out == null ? '' : timeValue(f.out)}"></label><label class="f">${t('휴식(분)', 'Break (min)')}<input type="number" min="0" max="240" data-fx="brk" value="${f.brk}"></label></div>
+      ${f.recovery?`<label class="f">${t('실제로 퇴근한 날짜','Actual clock-out date')}<input type="date" data-fx="outDate" value="${f.outDate}" min="${f.date}" max="${today()}"></label>`:''}
       <label class="f">${t('이유 (꼭 적기)', 'Reason (required)')}<input data-fx="reason" maxlength="200" value="${esc(f.reason || '')}" placeholder="${t('예: 출근 찍는 걸 잊었어요', 'e.g. forgot to clock in')}"></label>
       <p class="tm-msg warn" style="margin:8px 0">ℹ️ ${t('보낸 시간은 매니저가 확인(검증)한 뒤에 적용돼요. 승인 전에는 원래 기록으로 급여가 계산돼요.', 'Management will verify these hours before they are applied. Until approved, payroll uses the original punch.')}</p>
       <div class="tm-row"><button class="tm-btn" data-act="fixSend" ${S.busy ? 'disabled' : ''}>${t('요청 보내기', 'Send request')}</button><button class="tm-btn alt" data-act="fixCancelForm">${t('취소', 'Cancel')}</button></div></div>` : '';
@@ -634,6 +644,7 @@ export async function renderTeam(host, c) {
     const act = b.dataset.act, id = b.dataset.id;
     if (act === 'tab') { S.tab = b.dataset.v; S.msg = ''; S.swapFor = null; draw(); return; }
     if (act === 'resetDemo') { api.reset(); S.av = null; S.setDraft = null; await reload(); say(t('예시 자료를 새로 만들었어요', 'Demo data reset')); return; }
+    if (act === 'recoverOut') {openRecovery(myCard());return;}
     if (act === 'punch') { punch(b.dataset.k); return; }
     if (act === 'wk') { S.week = b.dataset.d === '0' ? weekStart(today()) : addDays(S.week, Number(b.dataset.d)); S.edit = null; S.swapFor = null; await reload(); draw(); return; }
     if (act === 'filter') { S.filter = b.dataset.v; draw(); return; }
@@ -665,14 +676,15 @@ export async function renderTeam(host, c) {
     }
     // 내 출퇴근 고치기 요청
     if (act === 'fixNew') { S.fix = {timecard_id: null, store_id: S.clockStore, date: today(), in: 600, out: 960, brk: 0, reason: ''}; draw(); return; }
-    if (act === 'fixFor') { const tc = D().timecards.find(x => x.id === id); if (!tc) return; S.fix = {timecard_id: tc.id, store_id: tc.store_id, date: tcDate(tc), in: localParts(tc.clock_in).min, out: tc.clock_out ? localParts(tc.clock_out).min : null, brk: Math.round(breakMinutes(tc)), reason: ''}; draw(); host.querySelector('.tm-edit')?.scrollIntoView({block: 'center'}); return; }
+    if (act === 'fixFor') { const tc = D().timecards.find(x => x.id === id); if (!tc) return;if(needsClockoutRecovery(tc)){openRecovery(tc);return;} S.fix = {timecard_id: tc.id, store_id: tc.store_id, date: tcDate(tc), in: localParts(tc.clock_in).min, out: tc.clock_out ? localParts(tc.clock_out).min : null, brk: Math.round(breakMinutes(tc)), reason: ''}; draw(); host.querySelector('.tm-edit')?.scrollIntoView({block: 'center'}); return; }
     if (act === 'fixCancelForm') { S.fix = null; draw(); return; }
     if (act === 'fixSend') {
       const f = S.fix; f.reason = val('[data-fx="reason"]');
       if (!f.reason.trim()) { say(t('이유를 적어 주세요', 'Please write a reason'), true); return; }
-      if (f.in == null || (f.out != null && f.out <= f.in)) { say(t('퇴근 시간이 출근보다 늦어야 해요', 'Clock-out must be after clock-in'), true); return; }
-      const body = {timecard_id: f.timecard_id, store_id: f.store_id, new_in: zonedToISO(f.date, f.in), new_out: f.out == null ? null : zonedToISO(f.date, f.out), break_min: f.brk, reason: f.reason};
-      S.fix = null; run(() => api.requestFix(body), t('요청을 보냈어요. 매니저가 확인한 뒤에 적용돼요.', 'Request sent. Management will verify it before it is applied.')); return;
+      if (!f.recovery && (f.in == null || (f.out != null && f.out <= f.in))) { say(t('퇴근 시간이 출근보다 늦어야 해요', 'Clock-out must be after clock-in'), true); return; }
+      const body = {timecard_id: f.timecard_id, store_id: f.store_id, new_in: f.recovery?f.originalIn:zonedToISO(f.date, f.in), new_out: f.out == null ? null : zonedToISO(f.recovery?f.outDate:f.date, f.out), break_min: f.brk, reason: f.reason};
+      if(f.recovery&&!validateRecoveredTimes(body.new_in,body.new_out)){say(t('실제 퇴근 날짜와 시간을 입력해 주세요. 근무시간은 18시간 미만이어야 해요.','Enter the actual clock-out date and time. The shift must be under 18 hours.'),true);return;}
+      run(async()=>{await api.requestFix(body);S.fix=null;}, t('요청을 보냈어요. 매니저가 확인한 뒤에 적용돼요.', 'Request sent. Management will verify it before it is applied.')); return;
     }
     if (act === 'pushOn' || act === 'pushSave' || act === 'pushOff') {
       const topics = [...host.querySelectorAll('[data-topic]')].filter(x => x.checked).map(x => x.dataset.topic);

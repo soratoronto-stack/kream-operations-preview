@@ -16,6 +16,7 @@ export const friendlyError = (e, t) => {
   const far = m.match(/Too far from store: (\d+) m(?: \(limit (\d+) m\))?/);
   if (far) return t(`매장 POS에서 ${far[1]}m 떨어져 있어요. 출근은 ${far[2] || 100}m 안에서만 돼요.`, `You are ${far[1]} m from the store POS. Clock-in only works within ${far[2] || 100} m.`);
   const map = [
+    [/kream_team_timecards_check|CLOCKOUT_TIME_REQUIRED/, ['출근 후 18시간이 지났어요. 퇴근 시간 입력하기에서 실제 시간을 입력해 매니저 확인을 요청해 주세요.', 'More than 18 hours have passed. Enter your actual clock-out time for manager review.']],
     [/Store location not configured/, ['매장 POS 위치 설정이 필요해요. 매니저에게 설정을 요청해 주세요.', 'Ask your manager to configure the store POS location first.']],
     [/Location required/, ['위치 정보가 필요해요. 브라우저에서 위치 허용을 눌러 주세요.', 'Location is needed. Please allow location in your browser.']],
     [/Already clocked in/, ['이미 출근했어요.', 'You are already clocked in.']],

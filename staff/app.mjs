@@ -58,7 +58,7 @@ import {stockFields,bindStock,hasStockEdits,stockNumbers} from './store-stock.mj
 import {renderDispatch} from './dispatch.mjs?v=20261214-financier-set-ambient';
 import {renderProduction} from './production.mjs?v=20261119-memo-items';
 import {renderCashCount} from './cash-count.mjs?v=20261201-pr12-reviewed';
-import {renderTeam} from './team.mjs?v=20261209-shared-tasks';
+import {renderTeam} from './team.mjs?v=20261214-clockout-recovery';
 import {renderHR,canUseHR} from './hr.mjs?v=20261209-shared-tasks';
 import {renderWaste,todayToronto} from './waste.mjs?v=20261102-whole-quantity';
 import {navigationGroups,orderedPages,previewRoles,visiblePages,canPreview,isFactoryRole,scopePreview} from './access.mjs?v=20261209-shared-tasks';
