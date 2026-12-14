@@ -70,3 +70,14 @@ test('Midland compact table renders one group with flavor labels and original ro
  for(const lang of ['ko','en']){clearStorageDispatch();const status={textContent:''},root={querySelectorAll:()=>[],querySelector:()=>status},host={innerHTML:'',querySelector:()=>root};renderStorageDispatch(host,{lang,t:(ko,en)=>lang==='ko'?ko:en,date,catalog:products,orders,dispatches:[],preview:true});assert.equal((host.innerHTML.match(/sd-midland-bombs/g)||[]).length,1);assert.equal((host.innerHTML.match(/data-sd-check=/g)||[]).length,3);assert.equal((host.innerHTML.match(/class="sd-flavor-total"/g)||[]).length,0);assert.match(host.innerHTML,lang==='ko'?/미드랜드 크림밤/:/Midland Kream Bombs/);assert.match(host.innerHTML,lang==='ko'?/>밀크</:/>Milk</);assert.match(host.innerHTML,/data-sd-input="0:midland"/);}
  clearStorageDispatch();
 });
+
+test('all croissant cookie flavors are ambient while ordinary cookies and mini scones stay frozen',()=>{
+ for(const flavor of ['스윗','매운맛','치즈']){
+  const p={id:flavor,name_ko:flavor+' 크로와상 쿠키',subgroup:'미니크루아상',order_unit:'Bag'};
+  for(const store of ['downtown','midland','richmond-hill','finch','galleria-yorkmills'])assert.equal(storageZone(p,store),'ambient');
+ }
+ assert.equal(storageZone({name_ko:'스윗 크로와상 쿠키'},'finch'),'ambient');
+ assert.equal(storageZone({name_en:'Cheese Croissant Cookie'},'galleria-yorkmills'),'ambient');
+ assert.equal(storageZone({name_ko:'다크 초코 쿠키',subgroup:'쿠키'},'finch'),'frozen');
+ assert.equal(storageZone({name_ko:'플레인 미니 스콘',subgroup:'미니스콘'},'finch'),'frozen');
+});
