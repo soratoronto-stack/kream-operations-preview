@@ -7,8 +7,8 @@ import {teamBackend} from './team-data.mjs?v=20261202-k3';
 // 세는 중인 숫자는 이 기기에 매장·날짜별로 임시 저장돼서, 화면을 나갔다 와도 그대로예요.
 // 팁: 마감 직원이 그날 현금 팁·카드 팁을 적어서 같이 저장해요 (시트 'Tips' 탭). 매니저는 맨 아래 '팁 나누기'에서 📅 스케줄의 출퇴근 기록(일한 시간)으로 나눠요 (tip-split.mjs). Homebase는 안 써요.
 
-const SHEET_URL = 'https://script.google.com/macros/s/AKfycbwjnrGRDkR_qX7AmNq2S3oDVveSR1QbjED0FFga11Au1NcHWNNlPLQlZNwL7EpIlu6x/exec';
-const SYNC_KEY = 'kream-stock-sync';
+export const SHEET_URL = 'https://script.google.com/macros/s/AKfycbwjnrGRDkR_qX7AmNq2S3oDVveSR1QbjED0FFga11Au1NcHWNNlPLQlZNwL7EpIlu6x/exec';
+export const SYNC_KEY = 'kream-stock-sync';
 /** 시트 'Tips' 탭에서 기간의 매장·날짜별 현금/카드 팁 → [{date, store, cash, card}] (📅 스케줄의 2주 급여 요약도 써요) */
 export async function fetchTips(from, to) {
   const r = await fetch(SHEET_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({key: SYNC_KEY, action: 'recordCash', op: 'getTips', from, to})});

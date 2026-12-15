@@ -7,8 +7,9 @@ import {TEAM_STORES, STORE_COLORS, storeLabel, today, addDays, weekStart, weekDa
   lateMinutes, shiftStatus, zonedToISO, breakMinutes, DEFAULT_RADIUS, DEFAULT_NOTICE_DAYS, DEFAULT_MAX_HOURS, tcDate,
   lateRecord, clockOutReminder, payPeriod, payrollSummary, tipShiftsFromTimecards, LATE_STRONG, wantHours} from './team-logic.mjs?v=20261202-k3';
 import {splitTips} from './tip-split.mjs?v=20261123-tips1';
-import {fetchTips} from './cash-count.mjs?v=20261125-pr789';
+import {fetchTips} from './cash-count.mjs?v=20261215-worklog';
 import {pushState, enablePush, disablePush, PUSH_TOPICS} from './push.mjs?v=20261209-shared-tasks';
+import {syncWorkLog} from './work-log.mjs?v=20261215-worklog';
 import {teamBackend, friendlyError, SCHEDULE_SHEET_URL, SCHEDULE_AUTO_SYNC, SCHEDULE_SHEET_LINK, newId} from './team-data.mjs?v=20261214-clockout-recovery';
 
 const S = {tab: 'week', week: weekStart(today()), filter: 'all', mine: true, build: false, buildStore: null, edit: null, swapFor: null, punchMsg: null,
@@ -96,6 +97,15 @@ export async function renderTeam(host, c) {
     S.data = await api.load({from, to});
     // 예시 모드: 직원은 게시된 근무만 보여요 (실제 DB에서는 서버가 걸러요)
     if (api.mode === 'demo' && !manager) S.data.shifts = S.data.shifts.filter(s => s.published);
+    if (manager && api.mode === 'live') sendWorkLog().catch(() => {});   // ⏱ 바뀐 근무 기록만 Cash Count 시트로 (조용히)
+  }
+  // 매장 전체 출퇴근을 볼 수 있는 매장만 (사장·총괄은 전부, 매장 매니저는 다른 직원 기록이 보이는 매장)
+  function workLogStores() {
+    if (role === 'owner' || c.profile?.general_manager) return TEAM_STORES.slice();
+    return TEAM_STORES.filter(st => (S.data?.timecards || []).some(tc => tc.store_id === st && tc.user_id !== me));
+  }
+  function sendWorkLog(opts = {}) {
+    return syncWorkLog(S.data, {stores: workLogStores(), staff: c.profile?.display_name || '', ...opts});
   }
   try { await reload(); } catch (e) { host.innerHTML = `<div class="tm"><p class="tm-msg err">${esc(friendlyError(e, t))}</p></div>`; return; }
 
@@ -511,7 +521,7 @@ export async function renderTeam(host, c) {
       <div class="tm-row">${presets.map(([l, a, b]) => `<button class="tm-btn ${S.tsFrom === a && S.tsTo === b ? '' : 'alt'} small" data-act="tsPreset" data-a="${a}" data-b="${b}">${l}</button>`).join('')}</div>
       <div class="tm-grid3"><label class="f">${t('시작', 'From')}<input type="date" data-in="tsFrom" value="${S.tsFrom}"></label><label class="f">${t('끝', 'To')}<input type="date" data-in="tsTo" value="${S.tsTo}"></label>
       <label class="f">${t('매장', 'Store')}<select data-in="tsStore"><option value="all">${t('전체', 'All')}</option>${stores.map(s => `<option value="${s}" ${S.tsStore === s ? 'selected' : ''}>${esc(storeLabel(s, lang))}</option>`).join('')}</select></label></div>
-      <div class="tm-row" style="margin-top:8px"><button class="tm-btn alt small" data-act="tcAdd">➕ ${t('빠진 기록 넣기', 'Add missing punch')}</button><button class="tm-btn alt small" data-act="csv">⬇ CSV (${t('급여용', 'payroll')})</button></div>
+      <div class="tm-row" style="margin-top:8px"><button class="tm-btn alt small" data-act="tcAdd">➕ ${t('빠진 기록 넣기', 'Add missing punch')}</button><button class="tm-btn alt small" data-act="csv">⬇ CSV (${t('급여용', 'payroll')})</button><button class="tm-btn alt small" data-act="workLogSheet" ${S.busy ? 'disabled' : ''}>⏱ ${t('Cash Count 시트에 근무시간 보내기', 'Send work hours to Cash Count sheet')}</button></div>
       ${late ? `<p class="tm-msg warn">⚠ ${t(`이 기간에 늦은 출근 ${late}번`, `${late} late clock-in(s) in this period`)}</p>` : ''}
       <p class="tm-muted">${t('초과근무 = 한 주(월~일) 44시간 넘는 시간 (온타리오). 💵 팁은 Cash$ → 팁 나누기에서 이 시간으로 나눠요.', 'Overtime = hours over 44 in a Mon–Sun week (Ontario). 💵 Tips are split by these hours in Cash$ → Split tips.')}</p></div>
       ${payrollHtml()}
@@ -773,6 +783,13 @@ export async function renderTeam(host, c) {
     if (act === 'csv') {
       const blob = new Blob(['﻿' + timesheetCsv(tsRows(), s => storeLabel(s, 'en'))], {type: 'text/csv'}), a = document.createElement('a');
       a.href = URL.createObjectURL(blob); a.download = `kream-timesheet-${S.tsFrom}-to-${S.tsTo}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); return;
+    }
+    if (act === 'workLogSheet') {
+      if (api.mode !== 'live') return say(t('예시 모드에서는 시트에 보내지 않아요', 'Not sent in demo mode'));
+      S.busy = true; draw();
+      try { const r = await sendWorkLog({from: S.tsFrom, to: S.tsTo, force: true}); S.busy = false; say(t(`⏱ ${r.sent}개 매장·날짜를 Cash Count 시트 박스 밑에 적었어요`, `⏱ Wrote ${r.sent} store-days under the Cash Count boxes`)); }
+      catch (e) { S.busy = false; say(t('시트에 보내지 못했어요. 잠시 뒤 다시 눌러 주세요.', 'Could not reach the sheet. Try again.'), true); }
+      return;
     }
     if (act === 'tcAdd') { const p = D().people.find(x => x.stores.some(s => stores.includes(s))); S.tcEdit = {id: null, user_id: p?.id, store_id: S.tsStore === 'all' ? stores[0] : S.tsStore, date: today(), in: 600, out: 960, brk: 0, note: ''}; draw(); return; }
     if (act === 'tcEdit') {
