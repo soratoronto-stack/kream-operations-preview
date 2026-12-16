@@ -1,4 +1,4 @@
-export const galleriaLocations=[{id:'galleria-ktown',label:'K-Town'},{id:'galleria-yorkmills',label:'YorkMills'}];
+export const galleriaLocations=[{id:'galleria-ktown',label:'K-town(G)'},{id:'galleria-yorkmills',label:'York Mills(G)'}];
 export function allowedGalleriaLocations(profile){
  if(!profile?.active||profile.access_blocked)return [];
  return galleriaLocations.filter(s=>['owner','factory'].includes(profile.role)||profile.general_manager||(profile.store_ids||[]).includes(s.id));

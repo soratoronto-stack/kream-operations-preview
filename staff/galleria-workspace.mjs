@@ -1,5 +1,5 @@
-import {renderGalleriaFlow} from './galleria-flow.mjs?v=20261214-galleria-history';
-import {allowedGalleriaLocations,galleriaLocationLabel} from './galleria-locations.mjs?v=20261214-galleria-locations';
+import {renderExternalRequests} from './external-requests.mjs?v=20261216-external-requests';
+import {allowedGalleriaLocations,galleriaLocationLabel} from './galleria-locations.mjs?v=20261216-external-requests';
 import {sortCatalog} from './order-layout.mjs?v=20261119-garnish-sequence';
 import {todayToronto} from './waste.mjs?v=20261102-whole-quantity';
 let generation=0,activeLocation='galleria-ktown';
@@ -15,7 +15,7 @@ async function read(q){const r=await q;if(r.error)throw r.error;return r.data||[
 export async function renderGalleriaWorkspace(host,c){
  const token=++generation,{t,esc,db,profile}=c;
  if(!canUseGalleria(profile)){host.innerHTML=`<p>${t('갤러리아 담당 근무지 승인이 필요해요.','Galleria workplace approval is required.')}</p>`;return;}
- if(c.section!=='sop'){const allowed=allowedGalleriaLocations(profile);const selected=allowed.some(s=>s.id===activeLocation)?activeLocation:allowed[0].id;return renderGalleriaFlow(host,c,selected,id=>{activeLocation=id;});}
+ if(c.section!=='sop'){const allowed=allowedGalleriaLocations(profile);const selected=allowed.some(s=>s.id===activeLocation)?activeLocation:allowed[0].id;return renderExternalRequests(host,c);}
  host.innerHTML=`<p>${t('갤러리아 품목을 불러오는 중…','Loading Galleria products…')}</p>`;
  let products=[],category='',subgroup='',search='';
  const manage=!c.preview&&(profile.role==='owner'||profile.role==='factory'&&profile.factory_manager||profile.general_manager||profile.role==='manager');
