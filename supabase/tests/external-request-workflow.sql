@@ -5,7 +5,7 @@ declare k text;rid uuid;rev bigint;pid text;payload jsonb;before_qty jsonb;befor
 begin
  select id into pid from public.kream_catalog where active and not archived and unit_confirmed and production_team is not null limit 1;
  select jsonb_agg(to_jsonb(s) order by product_id,order_unit) into before_qty from public.kream_finished_stock s;select count(*) into before_mov from public.kream_finished_movements;
- foreach k in array array['galleria-ktown','galleria-yorkmills','pat','bestco','other'] loop
+ foreach k in array array['galleria-ktown','galleria-yorkmills','pat','bestco','eggs-morning','other'] loop
   rid=gen_random_uuid();payload=jsonb_build_object('recipient_key',k,'destination','External test clinic','date',(now() at time zone 'America/Toronto')::date+1,'note','Rollback external request test','items',jsonb_build_array(jsonb_build_object('product_id',pid,'quantity',3)));
   perform public.kream_save_external_request(rid,payload,null);perform public.kream_save_external_request(rid,payload,null);
   select revision into rev from public.kream_external_dispatches where id=rid;

@@ -23,7 +23,7 @@ import {canFinalizeMidland,midlandReviewStatus,workflowError,requestMidlandRevie
 import {showSignupNotice} from './signup-notice.mjs?v=20261119-signup-notice';
 import {watchPendingAccess} from './access-resume.mjs?v=20261119-webapp-access';
 import {renderCosting} from './costing.mjs?v=20261106-costs';
-import {renderGalleriaWorkspace,canUseGalleria} from './galleria-workspace.mjs?v=20261216-cream-bread-order';
+import {renderGalleriaWorkspace,canUseGalleria} from './galleria-workspace.mjs?v=20261216-eggs-morning';
 import {validDeliveryDate,defaultReceiptDate,restoredReceiptDate,selectableReceiptDate,receiptRequestLabel,fullDeliveryDate,confirmDeliveryDate} from './delivery-date.mjs?v=20261209-basket-sync';
 import {subcategoryStyle} from './category-colors.mjs?v=20261104-drag-only';
 import {renderExternalDispatch} from './external-dispatch.mjs?v=20261214-financier-set-ambient';
@@ -56,7 +56,7 @@ import {renderOverview} from './overview.mjs?v=20261119-garnish-sequence';
 import {stockDisplay,stockDisplayFactor,stockInput} from './stock-units.mjs?v=20261122-cookie-pieces';
 import {stockFields,bindStock,hasStockEdits,stockNumbers} from './store-stock.mjs?v=20261201-pr12-reviewed';
 import {renderDispatch} from './dispatch.mjs?v=20261214-financier-set-ambient';
-import {renderProduction} from './production.mjs?v=20261216-external-requests';
+import {renderProduction} from './production.mjs?v=20261216-eggs-morning';
 import {renderCashCount} from './cash-count.mjs?v=20261215-worklog';
 import {renderTeam} from './team.mjs?v=20261215-worklog';
 import {renderHR,canUseHR} from './hr.mjs?v=20261209-shared-tasks';

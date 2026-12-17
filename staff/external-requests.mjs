@@ -1,7 +1,7 @@
 import {workspaceCategories,firstCategory,firstSubgroup,workspaceMatches,renderWorkspaceRows,compactOrderUnit} from './order-workspace.mjs?v=20261126-missed-items';
 import {sortCatalog,ordered,groupKey} from './order-layout.mjs?v=20261119-garnish-sequence';
 import {displayQuantity,inputQuantity,halfBoxCount} from './packing.mjs?v=20261122-cookie-pieces';
-import{recipientChoices,recipientKey,recipientLabel,requestPayload,recordMonths}from'./external-request-logic.mjs?v=20261216-external-requests';
+import{recipientChoices,recipientKey,recipientLabel,requestPayload,recordMonths}from'./external-request-logic.mjs?v=20261216-eggs-morning';
 import{allowedGalleriaLocations}from'./galleria-locations.mjs?v=20261216-external-requests';
 import{todayToronto}from'./waste.mjs?v=20261102-whole-quantity';
 const requestProduct=p=>p.active&&!p.archived&&!['키친발주','포장소모품'].includes(String(p.category||'').replace(/[\s·.ㆍ&]/g,''));
