@@ -17,7 +17,7 @@ import {countPhase,closingCarryover,countProgress} from './count-game-policy.mjs
 import {withSheetRule} from './sheet-recommendations.mjs?v=20261201-pr12-reviewed';
 import {sheetUnitPolicy} from './sheet-unit-policy.mjs?v=20261122-game-fixed';
 import {incomingQuantity} from './count-planning.mjs?v=20261122-game-fixed';
-import {renderReservations} from './reservations.mjs?v=20261125-pickup-orders';
+import {renderReservations} from './reservations.mjs?v=20261217-cake-preparation';
 import {openMyAccount} from './my-account.mjs?v=20261122-account-dialog';
 import {chooseWorkplace,clearWorkplaceChoice,workplaceBadge,bindWorkplaceSwitch,assignedWorkplaces} from './entry-chooser.mjs?v=20261216-external-workplace';
 import {canFinalizeMidland,midlandReviewStatus,workflowError,requestMidlandReview,renderGroupedOrderHistory} from './order-review.mjs?v=20261203-group-notes';
@@ -44,7 +44,7 @@ import {renderCatalogTools,openProduct,signedPhotos,canManageProducts} from './c
 import {renderDailyLog} from './daily-log.mjs?v=20261102-whole-quantity';
 import {recommendation} from './replenishment.mjs?v=20261102-drag';
 import {createStepState,renderOrderSteps} from './order-steps.mjs?v=20261126-memo-products';
-import {renderDriverPanel,renderStoreDelivery,clearDeliveryState} from './delivery-tracker.mjs?v=20261201-sheet-auth';
+import {renderDriverPanel,renderStoreDelivery,clearDeliveryState} from './delivery-tracker.mjs?v=20261217-delivery-fold';
 import {needsSubmitReminder,submitReminderHtml,ensureSubmitReminderStyle} from './submit-reminder.mjs?v=20261130-submit-reminder';
 import {isStoreClosingPage,isEvening,eveningItems,eveningHtml,cashSaved,CASH_STORES as EVENING_CASH_STORES,EVENING_CSS} from './evening-warning.mjs?v=20261126-store-reminders';
 import {createMinimumState,renderMinimumEditor} from './minimum-editor.mjs?v=20261123-minsave3';
@@ -56,14 +56,14 @@ import {renderClover} from './clover.mjs?v=20261106-all-cheesecake-trays';
 import {renderOverview} from './overview.mjs?v=20261119-garnish-sequence';
 import {stockDisplay,stockDisplayFactor,stockInput} from './stock-units.mjs?v=20261122-cookie-pieces';
 import {stockFields,bindStock,hasStockEdits,stockNumbers} from './store-stock.mjs?v=20261201-pr12-reviewed';
-import {renderDispatch} from './dispatch.mjs?v=20261217-croissant-flavors';
+import {renderDispatch} from './dispatch.mjs?v=20261217-cake-preparation';
 import {renderProduction} from './production.mjs?v=20261217-midland-bombs-category';
 import {renderCashCount} from './cash-count.mjs?v=20261215-worklog';
-import {renderTeam} from './team.mjs?v=20261216-external-factory-flow';
-import {renderHR,canUseHR} from './hr.mjs?v=20261209-shared-tasks';
+import {renderTeam} from './team.mjs?v=20261217-cake-preparation';
+import {renderHR,canUseHR} from './hr.mjs?v=20261217-cake-preparation';
 import {renderWaste,todayToronto} from './waste.mjs?v=20261102-whole-quantity';
 import {navigationGroups,orderedPages,previewRoles,visiblePages,canPreview,isFactoryRole,scopePreview} from './access.mjs?v=20261216-request-catalog';
-import {renderReceiving,renderGuides,hasModuleEdits as hasOtherModuleEdits,clearModuleState as clearOtherModuleState} from './operations.mjs?v=20261214-financier-set-ambient';
+import {renderReceiving,renderGuides,hasModuleEdits as hasOtherModuleEdits,clearModuleState as clearOtherModuleState} from './operations.mjs?v=20261217-cake-preparation';
 
 import {artwork,deliveryLabel,filterProducts,needsOrder,frequentIds,favoriteIds,orderReference} from './presentation.mjs?v=20261106-below-minimum';
 import {tomorrowToronto,validItems,sameBasketItems,saveSharedBasket as saveDraft,submitSharedBasket as submitDraft,aggregate} from './core.mjs?v=20261209-note-punctuation';
@@ -192,6 +192,7 @@ async function loadIdentity(){
  if(epoch!==generation)return;stores=s.sort((a,b)=>storeRank(a)-storeRank(b));const choices=assignedWorkplaces(profile,stores);const assigned=choices.stores;const entry=isPreview()?null:await chooseWorkplace({...choices,hr:canUseHR(profile,accountKind(profile)),lang,userId:user.id});if(epoch!==generation)return;entryFactory=!!entry?.factory;if(entry?.storeId)store=entry.storeId;store=assigned.some(s=>s.id===store)?store:(assigned[0]?.id||'');
  if(stores.length&&stores.every(s=>s.id.startsWith('galleria-')))page='galleria';else if(profile.role==='factory'&&!(profile.store_ids||[]).length)page='production';if(entry?.factory)page='production';else if(entry?.storeId)page=entry.storeId.startsWith('galleria-')?'galleria':'order';if(entry?.hr)page='hr';{const go=new URLSearchParams(location.search).get('go');if(['hr','team','cash','order'].includes(go))page=go;const accountPage=accountEntryPage(go,profile);if(accountPage)page=accountPage;}await loadOrders();await loadModules();if((profile.role!=='factory'||(profile.store_ids||[]).length)&&store)await loadDraft();
  if(['owner','factory'].includes(profile.role)&&new URLSearchParams(location.search).get('page')==='dispatch'){const requestedDate=new URLSearchParams(location.search).get('dispatch_date');if(validDeliveryDate(requestedDate)){productionDate=requestedDate;page='dispatch';}}
+ if(['owner','factory'].includes(profile.role)&&new URLSearchParams(location.search).get('page')==='factoryreservations')page='factoryreservations';
  if(new URLSearchParams(location.search).get('page')==='galleriaRequests'&&canUseGalleria(profile)){externalRequestFocus=new URLSearchParams(location.search).get('request');page='galleriaRequests';}
  if(!taskDeepLinkUsed&&canUseOpsTasks(profile)&&new URLSearchParams(location.search).get('page')==='tasks'){page='tasks';taskDeepLinkUsed=true;}
 }

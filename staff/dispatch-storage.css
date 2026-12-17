@@ -101,7 +101,7 @@
 .storage-dispatch .sd-shaded th,.storage-dispatch .sd-shaded td,.storage-dispatch .sd-shaded input{background:#e9f0f3}
 .storage-dispatch .sd-flavor-rows .sd-actions{display:flex;flex-direction:row;justify-content:center;align-items:center;gap:2px;flex-wrap:nowrap}
 .storage-dispatch .sd-flavor-rows .sd-actions button{background:#fffdf9;border:1px solid #dfd4c7;border-radius:6px;font:400 11px/1.3 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;padding:4px 3px;min-height:28px;white-space:nowrap;flex:0 0 auto}
-.storage-dispatch .sd-flavor-rows .sd-actions [data-sd-check]{background:#ed522e;border-color:#ed522e;color:#fff;font-weight:600;letter-spacing:-.2px}
+.storage-dispatch .sd-flavor-rows .sd-actions [data-sd-check],.storage-dispatch .sd-flavor-rows .sd-actions [data-cake-send]{background:#ed522e;border-color:#ed522e;color:#fff;font-weight:600;letter-spacing:-.2px}
 .storage-dispatch .sd-final-quantity{font-size:15px;font-weight:500}
 .storage-dispatch .sd-zero{font-size:16px;color:#796b5d}
 .storage-dispatch .sd-done-label{display:block;font-size:11px;color:#42603a;margin-bottom:4px}
@@ -157,3 +157,19 @@
 .sd-external-destination>strong{display:block;color:#594331;font-size:12px}
 .sd-external-line{display:grid;grid-template-columns:minmax(0,1fr) 42px auto;gap:4px;align-items:center;padding:3px 0;border-top:1px solid #eadfd5;font-size:12px}
 .sd-external-line>span{min-width:0;overflow-wrap:anywhere}.sd-external-line input{min-width:0;width:100%;padding:3px;text-align:center;box-sizing:border-box}.sd-external-line .sd-actions{display:flex;gap:2px;flex-wrap:nowrap}
+
+/* Cake folder uses the existing closed-grid matrix, with no horizontal scrolling. */
+.storage-dispatch .sd-load-destination{border:1px solid #dfd4c7;border-radius:7px;background:#fffdf9;margin:6px 0;overflow:hidden}
+.storage-dispatch .sd-load-destination>summary{padding:8px;cursor:pointer;font-size:13px}
+.storage-dispatch .sd-load-destination>summary small{display:block;margin:3px 0 0 15px}
+.storage-dispatch .sd-load-destination>article{margin:0;border:0;border-top:1px solid #dfd4c7;border-radius:0}
+.storage-dispatch .sd-cake-requests{margin:8px 0}
+.storage-dispatch .sd-cake-requests details{border:1px solid #dfd4c7;border-radius:6px;margin:4px 0;padding:6px}
+.storage-dispatch .sd-cake-requests p{margin:5px 0;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.storage-dispatch .sd-reserved-cakes .sd-flavor-col{width:30%}
+.storage-dispatch .sd-reserved-cakes tbody th small{display:block}
+.cake-receiving{margin:12px 0}.cake-receiving .receipt-check-actions input{appearance:textfield}
+.cake-receiving input::-webkit-inner-spin-button,.cake-receiving input::-webkit-outer-spin-button{appearance:none}
+.cake-receiving .receipt-check-table{width:100%;table-layout:fixed}.cake-receiving td,.cake-receiving th{overflow-wrap:anywhere}
+.cake-preparation-alert{padding:8px 10px;border:1px solid #ebc9a7;border-radius:8px;background:#fff5e9;margin:8px 0}
+.cake-preparation-alert strong{display:block}.cake-preparation-alert button{margin:5px 5px 0 0;padding:5px 9px;min-height:30px}

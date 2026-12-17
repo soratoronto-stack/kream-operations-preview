@@ -54,8 +54,16 @@ export function sheetRow(run, tz = 'America/Toronto') {
     minutes: Math.max(0, Math.round((Date.parse(run.ended_at) - Date.parse(run.started_at)) / 60000)), km: roundKm(run.km), id: run.id};
 }
 
+const deliveryExpanded=new Set();
+export function deliveryFold(content,t,key='driver',running=false){return `<details class="dl-folder" data-delivery-folder="${key}" ${deliveryExpanded.has(key)?'open':''}><summary>🚚 ${t('배달','Delivery')}${running?` · ${t('배달 중','In progress')}`:''}</summary>${content}</details>`;}
+function bindDeliveryFold(host){host.querySelectorAll('[data-delivery-folder]').forEach(el=>el.ontoggle=()=>{if(!el.isConnected)return;if(el.open)deliveryExpanded.add(el.dataset.deliveryFolder);else deliveryExpanded.delete(el.dataset.deliveryFolder);});}
+
 // ── 화면 ─────────────────────────────────────────────────────────
 const CSS = `
+.dl-folder{border:1px solid #dfd4c7;border-radius:10px;background:#fffdf9;margin:0 0 10px;overflow:hidden}
+.dl-folder>summary{padding:9px 12px;cursor:pointer;font-size:14px;font-weight:650;color:#655443}
+.dl-folder>.dl-card{margin:0;border-radius:0;box-shadow:none;border-top:1px solid #dfd4c7}
+
 .dl-card{background:#fff;border-radius:18px;padding:14px 16px;margin:0 0 14px;box-shadow:0 2px 8px #0000000d;display:flex;flex-direction:column;gap:10px}
 .dl-card h3{margin:0;font-size:18px}
 .dl-notice{margin:0;padding:10px 12px;border-radius:12px;background:#fff3c4;border:1.5px solid #e8b931;color:#5c4300;font-size:14px;font-weight:700;line-height:1.45}
@@ -87,7 +95,7 @@ export function keepOpenNotice() {
 export function storeDeliveryHtml(runs, {t, esc, now = Date.now()}) {
   const live = (runs || []).filter(r => !r.ended_at);
   if (!live.length) return '';
-  return live.map(r => {
+  return deliveryFold(live.map(r => {
     const ago = minutesAgo(r.last_at, now), stale = ago == null || ago > 12;
     const has = Number.isFinite(r.last_lat) && Number.isFinite(r.last_lng);
     const d = 0.012, bbox = has ? [r.last_lng - d, r.last_lat - d * 0.7, r.last_lng + d, r.last_lat + d * 0.7].map(n => n.toFixed(5)).join('%2C') : '';
@@ -95,7 +103,7 @@ export function storeDeliveryHtml(runs, {t, esc, now = Date.now()}) {
     return `<section class="dl-card" aria-live="polite"><div class="dl-row"><h3>🚚 ${t('배달 중', 'Out for delivery')}</h3><span class="dl-live ${stale ? 'stale' : ''}">${ago == null ? t('위치 기다리는 중', 'Waiting for location') : t(`${ago}분 전 위치`, `${ago} min ago`)}</span></div>
       <p class="dl-msg">${esc(r.driver_name || '')} · ${t('출발', 'Left')} ${esc(new Intl.DateTimeFormat(t('ko-KR', 'en-CA'), {timeZone: 'America/Toronto', hour: 'numeric', minute: '2-digit'}).format(new Date(r.started_at)))} · ${roundKm(r.km)} km</p>
       ${map}${has ? `<div class="dl-row"><small class="dl-msg">${stale ? t('위치가 한동안 안 바뀌었어요 (기사 폰 화면이 꺼졌을 수 있어요)', 'No recent update (the driver’s screen may be off)') : t('5분마다 바뀌어요', 'Updates every 5 minutes')}</small><a href="https://www.google.com/maps?q=${r.last_lat.toFixed(5)},${r.last_lng.toFixed(5)}" target="_blank" rel="noopener">${t('구글 지도에서 보기', 'Open in Google Maps')}</a></div>` : ''}</section>`;
-  }).join('');
+  }).join(''),t,'store',true);
 }
 
 // ── 기사 쪽: 한 번만 만들어지는 추적기 (화면을 다시 그려도 GPS는 계속) ──────
@@ -155,11 +163,13 @@ async function retryUnlogged(c) {
   for (const run of data || []) await logToSheet(run, c);
 }
 
+function rememberDeliveryFold(host){host?.querySelectorAll?.('[data-delivery-folder]').forEach(el=>{if(el.open)deliveryExpanded.add(el.dataset.deliveryFolder);else deliveryExpanded.delete(el.dataset.deliveryFolder);});}
 function draw() {
   const host = tracker.host, c = tracker.c; if (!host || !c || !host.isConnected) return;
   const {t, esc} = c, run = tracker.run;
   const gps = {ok: t('GPS 잡힘', 'GPS on'), weak: t('GPS 약함 · 밖으로 나가 보세요', 'Weak GPS'), denied: t('위치 권한이 꺼져 있어요 · 설정에서 허용해 주세요', 'Location permission is off · allow it in Settings'), none: t('이 기기는 위치를 못 써요', 'Location not available'), idle: t('GPS 찾는 중…', 'Finding GPS…')}[tracker.gps];
-  host.innerHTML = `<section class="dl-card">${run ? `
+  rememberDeliveryFold(host);
+  host.innerHTML = deliveryFold(`<section class="dl-card">${run ? `
     <div class="dl-row"><h3>🚚 ${t('배달 중', 'Delivering')}</h3><span class="dl-live ${tracker.gps === 'ok' ? '' : 'stale'}">${esc(gps)}</span></div>
     ${keepOpenNotice()}
     <div class="dl-stats"><div><b>${roundKm(tracker.odo?.km).toFixed(1)}</b><small>km</small></div><div><b>${esc(durationText(run.started_at, new Date().toISOString(), t))}</b><small>${t('걸린 시간', 'Time')}</small></div><div><b>${tracker.lastSent ? minutesAgo(tracker.lastSent) : '—'}</b><small>${t('분 전 보냄', 'min since sent')}</small></div></div>
@@ -167,7 +177,8 @@ function draw() {
     <div class="dl-row"><h3>🚚 ${t('배달', 'Delivery')}</h3></div>
     ${keepOpenNotice()}
     <button class="dl-btn" data-dl="start" ${tracker.busy || c.preview ? 'disabled' : ''}>${t('배달 시작', 'Start delivery')}</button>`}
-    <p class="dl-msg ${tracker.err ? 'err' : ''}" role="status">${esc(tracker.msg)}</p></section>`;
+    <p class="dl-msg ${tracker.err ? 'err' : ''}" role="status">${esc(tracker.msg)}</p></section>`,t,'driver',!!run);
+  bindDeliveryFold(host);
   host.querySelector('[data-dl="start"]')?.addEventListener('click', start);
   host.querySelector('[data-dl="end"]')?.addEventListener('click', end);
 }
@@ -223,12 +234,12 @@ async function refreshStore() {
   const {data, error} = await c.db.from('kream_delivery_runs').select('id,driver_name,started_at,ended_at,km,last_lat,last_lng,last_at').is('ended_at', null).order('started_at', {ascending: false}).limit(3);
   if (storeView.c !== c || storeView.host !== host || !host.isConnected) return;
   if (!error) { storeView.runs = data || []; storeView.at = Date.now(); }
-  host.innerHTML = storeDeliveryHtml(storeView.runs, c);
+  rememberDeliveryFold(host);host.innerHTML = storeDeliveryHtml(storeView.runs, c);bindDeliveryFold(host);
 }
 /** 매장 화면: 배달 중일 때만 카드. c: {db, t, esc, preview} */
 export function renderStoreDelivery(host, c) {
   ensureStyle(); storeView.host = host; storeView.c = c;
-  host.innerHTML = storeDeliveryHtml(storeView.runs, c);
+  rememberDeliveryFold(host);host.innerHTML = storeDeliveryHtml(storeView.runs, c);bindDeliveryFold(host);
   if (c.preview || !c.db) return;
   if (Date.now() - storeView.at > 20000) refreshStore();   // 화면을 옮길 때마다 묻지 않게 (20초 안에는 있던 값으로)
   if (!storeView.timer) storeView.timer = setInterval(refreshStore, STORE_REFRESH_MS);
@@ -236,7 +247,7 @@ export function renderStoreDelivery(host, c) {
 
 /** Stop this device's GPS and clear cached locations when signing out. Server run stays resumable by its driver. */
 export function clearDeliveryState() {
-  stopWatching();
+  deliveryExpanded.clear();stopWatching();
   Object.assign(tracker,{run:null,odo:null,lastFix:null,lastSent:null,c:null,host:null,busy:false,msg:'',err:false,gps:'idle'});
   persist(); retried=false;
   clearInterval(storeView.timer);

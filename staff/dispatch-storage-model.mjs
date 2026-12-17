@@ -1,7 +1,7 @@
 import {halfBoxCount,displayQuantity,inputQuantity} from './packing.mjs?v=20261119-memo-items';
 import {sortCatalog} from './order-layout.mjs?v=20261119-garnish-sequence';
 
-export const storageZones=[['chilled-desserts','냉장 디저트','Chilled desserts'],['frozen','냉동','Frozen'],['ambient','상온','Ambient'],['chilled-ingredients','냉장 음료재료','Chilled drink ingredients'],['supplies','포장·소모품','Packaging & supplies'],['unassigned','보관장소 확인','Check storage location'],['midland','미드랜드 크림밤','Midland Kream Bombs']];
+export const storageZones=[['cakes','🎂 케이크','🎂 Cakes'],['chilled-desserts','냉장 디저트','Chilled desserts'],['frozen','냉동','Frozen'],['ambient','상온','Ambient'],['chilled-ingredients','냉장 음료재료','Chilled drink ingredients'],['supplies','포장·소모품','Packaging & supplies'],['unassigned','보관장소 확인','Check storage location'],['midland','미드랜드 크림밤','Midland Kream Bombs']];
 const compact=s=>String(s||'').replace(/\s/g,'');
 export function storageLocationNote(p,lang='ko'){
  return compact(p.name_ko)==='삼각김밥라벨스티커'?(lang==='en'?'Office':'사무실'):'';
@@ -19,7 +19,8 @@ export function storageZone(p,store){
  if(['죠리퐁','조리퐁','리얼레몬주스','딸기청'].includes(n))return 'ambient';
  if(['레몬','바나나','아몬드밀크','오트밀크','스패너크림','콜드브루','말차음료베이스','할라피뇨','할라피뇨슬라이스피클'].includes(n)||/페이스트/.test(n)||/^갈릭마요소스/.test(n)||/^티라미수크림/.test(n)||/^티라미수베이스/.test(n))return 'chilled-ingredients';
  if(g==='캔음료'||/캔$/.test(n)||n==='화채')return 'chilled-ingredients';
- if(/홀케이크|홀케익/.test(n+' '+g)||['소세지빵','소시지빵','바나나푸딩'].includes(n))return 'chilled-desserts';
+ if(/홀케이크|홀케익|예약케이크|예약케익/.test(n+' '+g))return 'cakes';
+ if(['소세지빵','소시지빵','바나나푸딩'].includes(n))return 'chilled-desserts';
  if(/^베이글(?:\(|$)/.test(n)||['생지','유부'].includes(n)||(/두바이|두쫀쿠/.test(n)&&!g.includes('재료')))return 'frozen';
  if(/티백|파우더/.test(n)||['설탕','황설탕','삼각김밥김','로투스','오레오','레이디핑거'].includes(n))return 'ambient';
  if(/냉동/.test(n)||['미니스콘','미니크루아상','휘낭시에','티라미수','아이스크림'].includes(g))return 'frozen';
@@ -33,6 +34,7 @@ export function storageZone(p,store){
 const flavors=[['시나몬','Cinnamon'],['커리','Curry'],['블루베리','Blueberry'],['바질토마토','Basil tomato'],['다크초콜릿','Dark chocolate'],['말차마카다미아','Matcha macadamia'],['오리지널','Original'],['클래식','Classic'],['코코넛','Coconut'],['단호박','Pumpkin'],['인절미','Injeolmi'],['흑임자','Black sesame'],['플레인','Plain'],['초콜릿','Chocolate'],['초코','Chocolate'],['딸기','Strawberry'],['망고','Mango'],['오레오','Oreo'],['말차','Matcha'],['마차','Matcha'],['피칸','Pecan'],['스윗','Sweet'],['매운맛','Spicy'],['치즈','Cheese'],['청포도','Green grape'],['바닐라','Vanilla'],['쑥','Mugwort'],['밤','Chestnut']];
 export function familyInfo(p){
  const n=compact(p.name_ko),g=compact(p.subgroup);let family;
+ if(/홀케이크|홀케익/.test(g+n)&&p.id!=='reservation-cake'&&!/예약/.test(n)){const ko=String(p.name_ko||'').replace(/\s*4\s*인치/g,'').replace(/\s*홀케이[크익]/g,'').replace(/\s*\(워크인\)/g,'').trim(),en=String(p.name_en||'').replace(/4[ -]?(?:inch|in)\b/ig,'').replace(/whole\s*cake|walk[ -]?in|[()]/ig,'').trim();return {key:'walkin-cakes',ko:'워크인 홀케이크 · 4인치',en:'Walk-in whole cakes · 4 inch',flavorKo:ko||p.name_ko,flavorEn:en||p.name_en||ko};}
  if((n.includes('휘낭시에')&&n.includes('세트'))||g==='휘낭시에세트'||/financier\s*set/i.test(String(p.name_en||'')))return null;
  if(g==='크림밤'){const flavorKo=String(p.name_ko||'').replace(/\s*크림밤\s*$/,'').trim(),flavorEn=String(p.name_en||'').replace(/^(?:kream|cream)\s*bombs?\s*[·:—-]?\s*/i,'').replace(/\s*[·:—-]?\s*(?:kream|cream)\s*bombs?\s*$/i,'').trim();return {key:'kream-bombs',ko:'크림밤',en:'Kream Bombs',flavorKo:flavorKo||'크림밤',flavorEn:flavorEn||'Kream Bomb'};}
  if(g==='사워도우'){const flavorKo=String(p.name_ko||'').replace(/\s*사워도우\s*/g,' ').trim(),flavorEn=String(p.name_en||'').replace(/\s*sourdough(?:\s*bread)?\s*/gi,' ').trim();return {key:'sourdough',ko:'사워도우',en:'Sourdough',flavorKo:flavorKo||'사워도우',flavorEn:flavorEn||flavorKo||'Sourdough'};}
