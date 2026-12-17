@@ -1,3 +1,4 @@
+import {watchExternalRequestAlerts,stopExternalRequestAlerts} from './external-request-alerts.mjs?v=20261216-external-factory-flow';
 import {reconcileBasketSave} from './basket-sync.mjs?v=20261209-basket-sync';
 import {renderSharedTasks,hasSharedTaskEdits,clearSharedTasks,watchOpsNotifications,stopOpsNotificationWatch} from './shared-tasks.mjs?v=20261209-reply-direct-save';
 import {canUseOpsTasks} from './shared-tasks-model.mjs';
@@ -23,10 +24,10 @@ import {canFinalizeMidland,midlandReviewStatus,workflowError,requestMidlandRevie
 import {showSignupNotice} from './signup-notice.mjs?v=20261119-signup-notice';
 import {watchPendingAccess} from './access-resume.mjs?v=20261119-webapp-access';
 import {renderCosting} from './costing.mjs?v=20261106-costs';
-import {renderGalleriaWorkspace,canUseGalleria} from './galleria-workspace.mjs?v=20261216-favorites-assorted-only';
+import {renderGalleriaWorkspace,canUseGalleria} from './galleria-workspace.mjs?v=20261216-external-factory-flow';
 import {validDeliveryDate,defaultReceiptDate,restoredReceiptDate,selectableReceiptDate,receiptRequestLabel,fullDeliveryDate,confirmDeliveryDate} from './delivery-date.mjs?v=20261209-basket-sync';
 import {subcategoryStyle} from './category-colors.mjs?v=20261104-drag-only';
-import {renderExternalDispatch} from './external-dispatch.mjs?v=20261214-financier-set-ambient';
+import {renderExternalDispatch} from './external-dispatch.mjs?v=20261216-external-factory-flow';
 import {navigationTile} from './navigation.mjs?v=20261209-shared-tasks';
 import {renderFinishedStock} from './finished-stock.mjs?v=20261119-memo-items';
 import {halfBoxCount,packingHint,unitLabel,quantityLabel,boxAmount,displayQuantity,inputQuantity} from './packing.mjs?v=20261122-cookie-pieces';
@@ -55,10 +56,10 @@ import {renderClover} from './clover.mjs?v=20261106-all-cheesecake-trays';
 import {renderOverview} from './overview.mjs?v=20261119-garnish-sequence';
 import {stockDisplay,stockDisplayFactor,stockInput} from './stock-units.mjs?v=20261122-cookie-pieces';
 import {stockFields,bindStock,hasStockEdits,stockNumbers} from './store-stock.mjs?v=20261201-pr12-reviewed';
-import {renderDispatch} from './dispatch.mjs?v=20261214-financier-set-ambient';
-import {renderProduction} from './production.mjs?v=20261216-eggs-morning';
+import {renderDispatch} from './dispatch.mjs?v=20261216-external-factory-flow';
+import {renderProduction} from './production.mjs?v=20261216-external-factory-flow';
 import {renderCashCount} from './cash-count.mjs?v=20261215-worklog';
-import {renderTeam} from './team.mjs?v=20261215-worklog';
+import {renderTeam} from './team.mjs?v=20261216-external-factory-flow';
 import {renderHR,canUseHR} from './hr.mjs?v=20261209-shared-tasks';
 import {renderWaste,todayToronto} from './waste.mjs?v=20261102-whole-quantity';
 import {navigationGroups,orderedPages,previewRoles,visiblePages,canPreview,isFactoryRole,scopePreview} from './access.mjs?v=20261216-request-catalog';
@@ -118,6 +119,7 @@ let orderConfirmation=null,historyFocusOrder='';
 let taskDeepLinkUsed=false;
 function updateTaskUnread(n){if(profile)profile.ops_unread=n;document.querySelectorAll('[data-ops-unread]').forEach(el=>{el.textContent=String(n);el.hidden=!n;});}
 let page='order', subgroup='', filter='all', cartOpen=false, stock=[];
+let externalRequestFocus=null;
 let previewRole='',ownerView=null,productionDate=tomorrowToronto(),overviewDate=todayToronto();
 let autoAssigned={},catalogAll=[],photoURLs={};
 let orderView=['grid','list'].includes(localStorage.getItem('kream-order-view'))?'list':'steps',stepState=null,orderTab='count',minState=null;
@@ -131,7 +133,7 @@ function name(p){return lang==='ko'?p.name_ko:String(p.name_en||p.name_ko||'').r
 function setBusy(value){busy=value;document.querySelectorAll('button,input,select,textarea').forEach(el=>el.disabled=value);if(!value)render();}
 function renderDeliveryBar(){const host=$('#deliveryBar');if(!host||!user)return;const ctx={db,t,esc,user,preview:isPreview()};if(page==='dispatch'&&['owner','factory'].includes(profile?.role))renderDriverPanel(host,ctx);else if(['receiving','history','order'].includes(page)&&!isFactoryRole(screenRole()))renderStoreDelivery(host,ctx);else host.innerHTML='';}
 let releaseWatcher=null;
-function render(){if(page!=='order'||!user||isPreview())stopBasketWatch();releaseWatcher?.check();document.body.classList.remove('has-submit-reminder');if(!user){clearDeliveryState();document.body.classList.remove('order-workspace');}$('#cart').innerHTML='';document.documentElement.lang=lang;$('#language').hidden=!!user;$('#myName').textContent=t('내 정보','My account');$('#language').textContent=lang==='ko'?'English':'한국어';$('#logout').textContent=t('로그아웃','Sign out');$('#logout').hidden=!user;$('#auth').hidden=!!(user&&profile?.active&&!recovery);$('#portal').hidden=!(user&&profile?.active&&!recovery);document.body.classList.toggle('signed-in',!$('#portal').hidden);renderNav();renderWorkplaceBadge();$('#myName').hidden=!profile?.active;$('#myName').disabled=busy||isPreview();if(!$('#auth').hidden)renderAuth();else{renderPortal();applyPreviewReadOnly();}}
+function render(){stopExternalRequestAlerts();if(page!=='order'||!user||isPreview())stopBasketWatch();releaseWatcher?.check();document.body.classList.remove('has-submit-reminder');if(!user){clearDeliveryState();document.body.classList.remove('order-workspace');}$('#cart').innerHTML='';document.documentElement.lang=lang;$('#language').hidden=!!user;$('#myName').textContent=t('내 정보','My account');$('#language').textContent=lang==='ko'?'English':'한국어';$('#logout').textContent=t('로그아웃','Sign out');$('#logout').hidden=!user;$('#auth').hidden=!!(user&&profile?.active&&!recovery);$('#portal').hidden=!(user&&profile?.active&&!recovery);document.body.classList.toggle('signed-in',!$('#portal').hidden);renderNav();renderWorkplaceBadge();$('#myName').hidden=!profile?.active;$('#myName').disabled=busy||isPreview();if(!$('#auth').hidden)renderAuth();else{renderPortal();applyPreviewReadOnly();}}
 function renderAuth(){
  if(signupNoticeEmail&&!user&&!recovery){$('#auth').innerHTML=`<div class="auth"><h1>${t('인증메일을 확인해 주세요','Check your confirmation email')}</h1><p>${t('가입 요청을 처리했어요. 아래 이메일의 받은편지함을 확인해 주세요.','Your signup request was processed. Check the inbox for the address below.')}</p><p><strong>${esc(signupNoticeEmail)}</strong></p><ol><li>${t('인증메일을 열고 확인 링크를 눌러 주세요.','Open the confirmation email and click its link.')}</li><li>${t('관리자가 근무지와 권한을 승인하면 업무 페이지를 이용할 수 있어요.','An administrator must also approve your workplace and access.')}</li></ol><p><strong>${t('관리자 승인을 받았어도 이메일 인증을 마쳐야 로그인할 수 있어요.','Even after administrator approval, you must verify your email before signing in.')}</strong></p><p class="muted">${t('메일이 보이지 않으면 스팸함도 확인해 주세요.','If you cannot find the email, check your spam folder.')}</p><button id="backToLogin" class="primary" type="button">${t('인증 후 로그인하기','Sign in after verification')}</button></div>`;$('#backToLogin').onclick=()=>{signupNoticeEmail='';mode='login';say('');render();};return;}
 
@@ -189,6 +191,8 @@ async function loadIdentity(){
  const s=await result(db.from('kream_stores').select('id,name').eq('active',true).order('name'));await loadCatalog();
  if(epoch!==generation)return;stores=s.sort((a,b)=>storeRank(a)-storeRank(b));const choices=assignedWorkplaces(profile,stores);const assigned=choices.stores;const entry=isPreview()?null:await chooseWorkplace({...choices,hr:canUseHR(profile,accountKind(profile)),lang,userId:user.id});if(epoch!==generation)return;entryFactory=!!entry?.factory;if(entry?.storeId)store=entry.storeId;store=assigned.some(s=>s.id===store)?store:(assigned[0]?.id||'');
  if(stores.length&&stores.every(s=>s.id.startsWith('galleria-')))page='galleria';else if(profile.role==='factory'&&!(profile.store_ids||[]).length)page='production';if(entry?.factory)page='production';else if(entry?.storeId)page=entry.storeId.startsWith('galleria-')?'galleria':'order';if(entry?.hr)page='hr';{const go=new URLSearchParams(location.search).get('go');if(['hr','team','cash','order'].includes(go))page=go;const accountPage=accountEntryPage(go,profile);if(accountPage)page=accountPage;}await loadOrders();await loadModules();if((profile.role!=='factory'||(profile.store_ids||[]).length)&&store)await loadDraft();
+ if(['owner','factory'].includes(profile.role)&&new URLSearchParams(location.search).get('page')==='dispatch'){const requestedDate=new URLSearchParams(location.search).get('dispatch_date');if(validDeliveryDate(requestedDate)){productionDate=requestedDate;page='dispatch';}}
+ if(new URLSearchParams(location.search).get('page')==='galleriaRequests'&&canUseGalleria(profile)){externalRequestFocus=new URLSearchParams(location.search).get('request');page='galleriaRequests';}
  if(!taskDeepLinkUsed&&canUseOpsTasks(profile)&&new URLSearchParams(location.search).get('page')==='tasks'){page='tasks';taskDeepLinkUsed=true;}
 }
 function groupedOrder(o){return {...o,kream_order_items:sortProductRows(o.kream_order_items||[],catalogAll)};}
@@ -243,13 +247,14 @@ function renderPortal(){
  if(store==='midland'&&['team','cash'].includes(page))page='order';   // 2호점은 스케줄·Cash$ 안 써요
  const vp=screenProfile(),shownStores=screenStores();if(page==='tasks'&&(isPreview()||!canUseOpsTasks(vp)))page='order';if(page==='menudisplay'&&!canAccessMenu(vp))page='order';const factory=isFactoryRole(screenRole());if(factory&&page==='order')page='production';
  const title=page==='orderSaved'?['orderSaved','','발주함 저장 완료','Basket saved']:page==='orderComplete'?['orderComplete','','발주 완료','Order submitted']:pages.find(p=>p[0]===page)||pages[0];renderNav();renderWorkplaceBadge();
- $('#portal').innerHTML=`${previewControls()}<div class="section-title"><div>${page==='order'?'':`<small>KREAM / ${t(title[2],title[3])}</small>`}<h1>${t(title[2],title[3])}</h1></div><span class="live">${isPreview()?t('권한 미리보기','Role preview'):t('공유 저장 연결됨','Cloud connected')}</span></div>${page==='order'&&!isPreview()?'':`<p class="muted">${isPreview()?t('선택한 권한·매장 기준의 화면입니다. 실제 계정 접근 권한을 검증하는 기능은 아닙니다.','Interface filtered to the selected role/location. This does not impersonate or test another account’s server permissions.'):t('로그인한 계정의 실제 자료입니다.','Live data for your signed-in account.')}</p>`}${!stores.length?`<p class="empty">${t('배정된 활성 매장이 없어요.','No active store assigned.')}</p>`:''}${combinedKinds.includes(screenRole())&&['waste','sop'].includes(page)?`<div class="chips" id="combinedArea"><button data-area="store" class="${combinedArea==='store'?'active':''}">${t('매장','Store')}</button><button data-area="factory" class="${combinedArea==='factory'?'active':''}">${t('공장','Factory')}</button></div>`:''}<div id="deliveryBar"></div><div id="view"></div>`;
+ $('#portal').innerHTML=`${previewControls()}<div class="section-title"><div>${page==='order'?'':`<small>KREAM / ${t(title[2],title[3])}</small>`}<h1>${t(title[2],title[3])}</h1></div><span class="live">${isPreview()?t('권한 미리보기','Role preview'):t('공유 저장 연결됨','Cloud connected')}</span></div>${page==='order'&&!isPreview()?'':`<p class="muted">${isPreview()?t('선택한 권한·매장 기준의 화면입니다. 실제 계정 접근 권한을 검증하는 기능은 아닙니다.','Interface filtered to the selected role/location. This does not impersonate or test another account’s server permissions.'):t('로그인한 계정의 실제 자료입니다.','Live data for your signed-in account.')}</p>`}${!stores.length?`<p class="empty">${t('배정된 활성 매장이 없어요.','No active store assigned.')}</p>`:''}${combinedKinds.includes(screenRole())&&['waste','sop'].includes(page)?`<div class="chips" id="combinedArea"><button data-area="store" class="${combinedArea==='store'?'active':''}">${t('매장','Store')}</button><button data-area="factory" class="${combinedArea==='factory'?'active':''}">${t('공장','Factory')}</button></div>`:''}<div id="externalRequestAlerts"></div><div id="deliveryBar"></div><div id="view"></div>`;
+ if(!isPreview()&&(['production','dispatch','galleria','galleriaRequests','galleriaHistory'].includes(page)))watchExternalRequestAlerts($('#externalRequestAlerts'),{db,profile,lang,t,esc,onOpen:({requestId,date:requestedDate,factory:factoryAccess})=>{if(hasModuleEdits()&&!confirm(t('작성 중인 내용을 두고 출고요청을 확인할까요?','Leave unsaved entries to view the dispatch request?')))return;if(hasModuleEdits())clearModuleState();if(factoryAccess){productionDate=requestedDate;page='dispatch';}else{externalRequestFocus=requestId;page='galleriaRequests';}render();}});
  try{renderEvening();}catch{}
  try{renderDeliveryBar();}catch(e){console.warn('delivery bar',e);}   // 배달 위치 (공장: 시작·끝 / 매장: 배달 중 지도)   // 경고가 안 떠도 화면은 그대로
  bindPreview();document.querySelectorAll('[data-area]').forEach(b=>b.onclick=()=>{if(hasModuleEdits()&&!confirm(t('작성 중인 내용을 두고 전환할까요?','Leave unsaved entries?')))return;clearModuleState();combinedArea=b.dataset.area;render();});const view=$('#view');
  if(['orderSaved','orderComplete'].includes(page)){renderOrderConfirmation(view);return;}
  if(!['tasks','menudisplay','hr','team','cash','factoryreservations','reservations','clover','galleria','galleriaRequests','galleriaHistory','galleriaSop','factorymanual','order','history','production','receiving','sop','manual','waste','dispatch','overview','productionlog','finishedstock','costs','externaldispatch','daily','inventory','purchases','materialreceiving','settlement','accounts','workplaces','catalogreview'].includes(page)){view.innerHTML=`<div class="panel pending"><h2>${t('실제 자료 연결 준비 중','Shared data connection pending')}</h2><p>${t('기존 초안에서 구성한 메뉴입니다. 이 기능은 아직 로그인 계정의 공유 자료와 연결되지 않았습니다. 지금은 매장 발주·초안 저장·발주 내역·생산 합계를 사용할 수 있어요.','This module is part of the original design. It is not connected to shared account data yet. Store ordering, cloud drafts, order history and production totals are available.')}</p><a href="../" target="_blank" rel="noopener">${t('기존 디자인 미리보기 열기 ↗','Open original design preview ↗')}</a></div>`;return;}
- const moduleContext={refreshWorkflowSources,photoURLs,orders,receipts,receivingReviews,guides,waste,dispatches,profile:vp,stores:shownStores,store,lang,t,esc,name,preview:isPreview(),act:run,db,say,reload:async()=>{await loadOrders();await loadModules();}};
+ const moduleContext={externalRequestFocus,refreshWorkflowSources,photoURLs,orders,receipts,receivingReviews,guides,waste,dispatches,profile:vp,stores:shownStores,store,lang,t,esc,name,preview:isPreview(),act:run,db,say,reload:async()=>{await loadOrders();await loadModules();}};
 
  if(page==='tasks'){renderSharedTasks(view,{...moduleContext,onTaskUnread:updateTaskUnread,initialTaskId:taskDeepLinkUsed?new URLSearchParams(location.search).get('task'):null});return;}
  if(page==='menudisplay'){renderMenuDisplay(view,moduleContext);return;}

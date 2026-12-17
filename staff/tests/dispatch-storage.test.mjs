@@ -90,3 +90,7 @@ test('financier retail sets are ambient across stores and retain their pack quan
  assert.equal(rows[0].zone,'ambient');assert.equal(rows[0].total,6);assert.equal(rows[0].order_unit,'pack');
  assert.equal(storageZone({name_ko:'플레인 휘낭시에',subgroup:'휘낭시에'},'finch'),'frozen');
 });
+
+test('financier sets retain a visible product heading instead of a fake flavor family',()=>{
+ assert.equal(familyInfo({name_ko:'휘낭시에 세트',name_en:'Financier Set',subgroup:'휘낭시에'}),null);
+});

@@ -151,3 +151,9 @@
  .storage-dispatch .sd-five-stores .sd-actions button{padding:4px 2px}
 }
 @media(pointer:coarse){.storage-dispatch .sd-five-stores .sd-actions button{min-height:44px}}
+
+/* Additional external destinations stay below the compact store matrix. */
+.sd-external-destination{padding:6px 8px;border-top:1px solid #dfd1c4;background:#fffaf5}
+.sd-external-destination>strong{display:block;color:#594331;font-size:12px}
+.sd-external-line{display:grid;grid-template-columns:minmax(0,1fr) 42px auto;gap:4px;align-items:center;padding:3px 0;border-top:1px solid #eadfd5;font-size:12px}
+.sd-external-line>span{min-width:0;overflow-wrap:anywhere}.sd-external-line input{min-width:0;width:100%;padding:3px;text-align:center;box-sizing:border-box}.sd-external-line .sd-actions{display:flex;gap:2px;flex-wrap:nowrap}

@@ -6,6 +6,7 @@ const FUNCTION_URL = 'https://imkhosgnkgwchoyrqczw.supabase.co/functions/v1/krea
 
 // roles: 이 알림을 고를 수 있는 사람 ('manager' = 운영진·매니저·공장 매니저, 'staff' = 모든 직원)
 export const PUSH_TOPICS = [
+  {key:'external_requests',ko:'📦 갤러리아 & 외부업체 출고요청',en:'Galleria & external dispatch requests',roles:['staff','manager'],on:false},
   {key:'ops_tasks',ko:'☑ 공유 업무 · 새 내용과 마감',en:'Shared work · updates and deadlines',roles:['staff','manager'],on:false},
   {key: 'order_missing', ko: '🛒 저녁 7시까지 발주 안 한 매장', en: 'Stores with no order by 7pm', roles: ['manager'], on: true},
   {key: 'cash_missing', ko: '💵 밤 10시 반까지 캐시 카운트 안 한 매장', en: 'Cash count not done by 10:30pm', roles: ['manager'], on: true},
@@ -20,7 +21,7 @@ export const PUSH_TOPICS = [
   {key: 'schedule_published', ko: '📅 새 스케줄이 나왔을 때', en: 'New schedule published', roles: ['staff', 'manager'], on: true},
   {key: 'my_requests', ko: '✅ 내 요청 결과 (휴가·교환·시간 고치기)', en: 'My request results', roles: ['staff', 'manager'], on: true}
 ];
-export const defaultTopics = manager => PUSH_TOPICS.filter(p => p.on && p.roles.includes(manager ? 'manager' : 'staff')).map(p => p.key);
+export const defaultTopics = (manager,external=false) => PUSH_TOPICS.filter(p => (p.on||external&&p.key==='external_requests') && p.roles.includes(manager ? 'manager' : 'staff')).map(p => p.key);
 
 const b64 = s => { const pad = '='.repeat((4 - s.length % 4) % 4), raw = atob((s + pad).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(raw, c => c.charCodeAt(0)); };
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent || '');
@@ -44,7 +45,7 @@ export async function enablePush(c, topics = null) {
   const reg = await navigator.serviceWorker.ready;
   const sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64(PUSH_PUBLIC_KEY)});
   const j = sub.toJSON(), manager = ['owner', 'manager'].includes(c.profile?.role) || !!c.profile?.factory_manager;
-  const {error} = await c.db.rpc('kream_push_save', {sub_endpoint: j.endpoint, sub_p256dh: j.keys.p256dh, sub_auth: j.keys.auth, sub_topics: topics || defaultTopics(manager), sub_agent: navigator.userAgent.slice(0, 200)});
+  const {error} = await c.db.rpc('kream_push_save', {sub_endpoint: j.endpoint, sub_p256dh: j.keys.p256dh, sub_auth: j.keys.auth, sub_topics: topics || defaultTopics(manager,['owner','factory'].includes(c.profile?.role)||(c.profile?.store_ids||[]).some(s=>s.startsWith('galleria-'))), sub_agent: navigator.userAgent.slice(0, 200)});
   if (error) throw Error(/does not exist|Could not find/.test(error.message) ? 'NOT_READY' : error.message);
   if (!topics) await testPush(c).catch(() => {});
 }

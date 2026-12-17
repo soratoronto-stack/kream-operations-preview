@@ -1,4 +1,4 @@
-import {renderExternalRequests} from './external-requests.mjs?v=20261216-favorites-assorted-only';
+import {renderExternalRequests} from './external-requests.mjs?v=20261216-external-factory-flow';
 import {allowedGalleriaLocations,galleriaLocationLabel} from './galleria-locations.mjs?v=20261216-external-requests';
 import {sortCatalog} from './order-layout.mjs?v=20261119-garnish-sequence';
 import {todayToronto} from './waste.mjs?v=20261102-whole-quantity';
