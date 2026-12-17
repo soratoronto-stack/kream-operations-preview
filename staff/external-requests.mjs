@@ -1,4 +1,4 @@
-import {EXTERNAL_FAVORITES,externalFavoriteProducts,externalDisplayProducts,externalAddQuantity,externalSubgroupOrder} from './external-favorites.mjs?v=20261216-favorites-assorted-only';
+import {EXTERNAL_FAVORITES,externalFavoriteProducts,externalDisplayProducts,externalAddQuantity,externalSubgroupOrder} from './external-favorites.mjs?v=20261217-croissant-flavors';
 import {workspaceCategories,firstCategory,firstSubgroup,workspaceMatches,renderWorkspaceRows,compactOrderUnit} from './order-workspace.mjs?v=20261126-missed-items';
 import {sortCatalog,ordered,groupKey} from './order-layout.mjs?v=20261119-garnish-sequence';
 import {displayQuantity,inputQuantity,halfBoxCount} from './packing.mjs?v=20261122-cookie-pieces';

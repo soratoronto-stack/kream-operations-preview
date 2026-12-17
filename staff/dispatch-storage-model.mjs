@@ -30,7 +30,7 @@ export function storageZone(p,store){
  if(['우유2%','티라미수라떼베이스'].includes(n))return 'chilled-ingredients';
  return 'unassigned';
 }
-const flavors=[['블루베리','Blueberry'],['바질토마토','Basil tomato'],['다크초콜릿','Dark chocolate'],['말차마카다미아','Matcha macadamia'],['오리지널','Original'],['클래식','Classic'],['코코넛','Coconut'],['단호박','Pumpkin'],['인절미','Injeolmi'],['흑임자','Black sesame'],['플레인','Plain'],['초콜릿','Chocolate'],['초코','Chocolate'],['딸기','Strawberry'],['망고','Mango'],['오레오','Oreo'],['말차','Matcha'],['마차','Matcha'],['피칸','Pecan'],['스윗','Sweet'],['매운맛','Spicy'],['치즈','Cheese'],['청포도','Green grape'],['바닐라','Vanilla'],['쑥','Mugwort'],['밤','Chestnut']];
+const flavors=[['시나몬','Cinnamon'],['커리','Curry'],['블루베리','Blueberry'],['바질토마토','Basil tomato'],['다크초콜릿','Dark chocolate'],['말차마카다미아','Matcha macadamia'],['오리지널','Original'],['클래식','Classic'],['코코넛','Coconut'],['단호박','Pumpkin'],['인절미','Injeolmi'],['흑임자','Black sesame'],['플레인','Plain'],['초콜릿','Chocolate'],['초코','Chocolate'],['딸기','Strawberry'],['망고','Mango'],['오레오','Oreo'],['말차','Matcha'],['마차','Matcha'],['피칸','Pecan'],['스윗','Sweet'],['매운맛','Spicy'],['치즈','Cheese'],['청포도','Green grape'],['바닐라','Vanilla'],['쑥','Mugwort'],['밤','Chestnut']];
 export function familyInfo(p){
  const n=compact(p.name_ko),g=compact(p.subgroup);let family;
  if((n.includes('휘낭시에')&&n.includes('세트'))||g==='휘낭시에세트'||/financier\s*set/i.test(String(p.name_en||'')))return null;
