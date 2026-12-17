@@ -6,7 +6,7 @@ import {allocationTotals} from '../production.mjs';
 test('all favorite identities resolve without changing original metadata or admitting unavailable products',()=>{
  const catalog=externalFavoriteIds.map(id=>({id,active:true,archived:false,category:'original',order_unit:'EA'}));
  const favorites=externalFavoriteProducts(catalog);
- assert.equal(favorites.length,61);assert.equal(new Set(externalFavoriteIds).size,61);
+ assert.equal(favorites.length,41);assert.equal(new Set(externalFavoriteIds).size,41);
  favorites.forEach((p,i)=>assert.equal(p,catalog[i]));
  assert.equal(externalFavoriteProducts(catalog.map(p=>({...p,active:false}))).length,0);
  assert.equal(externalFavoriteProducts(catalog.map(p=>({...p,archived:true}))).length,0);
@@ -35,4 +35,10 @@ test('external dessert categories keep the requested seven priorities ahead of o
  const order=externalSubgroupOrder(old);
  assert.deepEqual(order.slice(0,7).map(k=>JSON.parse(k)[1]),['홀케이크','레어 치즈케이크','푸딩','요거트 쇼트케이크','티라미수','미니 크루아상','쿠키']);
  assert.deepEqual(order.slice(7),old.slice(0,2));assert.equal(new Set(order).size,order.length);
+});
+
+test('favorites retain only assorted tea while named teas remain available in the full catalog',()=>{
+ const teas=[ASSORTED_TEA,...teaCanIds].map(id=>({id,active:true,unit_confirmed:true,subgroup:'캔 음료',order_unit:'EA'}));
+ assert.deepEqual(externalFavoriteProducts(teas).map(p=>p.id),[ASSORTED_TEA]);
+ assert.deepEqual(externalDisplayProducts(teas).map(p=>p.id),[ASSORTED_TEA,...teaCanIds]);
 });
