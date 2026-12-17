@@ -35,6 +35,7 @@ export function familyInfo(p){
  const n=compact(p.name_ko),g=compact(p.subgroup);let family;
  if((n.includes('휘낭시에')&&n.includes('세트'))||g==='휘낭시에세트'||/financier\s*set/i.test(String(p.name_en||'')))return null;
  if(g==='크림밤'){const flavorKo=String(p.name_ko||'').replace(/\s*크림밤\s*$/,'').trim(),flavorEn=String(p.name_en||'').replace(/^(?:kream|cream)\s*bombs?\s*[·:—-]?\s*/i,'').replace(/\s*[·:—-]?\s*(?:kream|cream)\s*bombs?\s*$/i,'').trim();return {key:'kream-bombs',ko:'크림밤',en:'Kream Bombs',flavorKo:flavorKo||'크림밤',flavorEn:flavorEn||'Kream Bomb'};}
+ if(g==='사워도우'){const flavorKo=String(p.name_ko||'').replace(/\s*사워도우\s*/g,' ').trim(),flavorEn=String(p.name_en||'').replace(/\s*sourdough(?:\s*bread)?\s*/gi,' ').trim();return {key:'sourdough',ko:'사워도우',en:'Sourdough',flavorKo:flavorKo||'사워도우',flavorEn:flavorEn||flavorKo||'Sourdough'};}
  if(g==='레어치즈케이크')family=['rare','레어 치즈케이크','Rare cheesecake'];
  else if(g==='티라미수')family=['tiramisu','티라미수','Tiramisu'];
  else if(g==='쿠키'&&!/두바이|두쫀쿠|구찌|세트/.test(n))family=['cookies','일반 쿠키','Cookies'];
