@@ -1,3 +1,4 @@
+import {workplaceName} from './workplaces.mjs?v=20261216-external-workplace';
 // After login: ask where the person is working today (1호점 · 2호점 · 3호점 · 4호점 · 공장).
 // Only places this account can use are shown; with a single option the screen is skipped.
 // Asked once per app open (sessionStorage); a new app open asks again.
@@ -28,7 +29,7 @@ function labelFor(store) {
 export function chooseWorkplace({stores = [], factory = false, hr = false, lang = 'ko', userId = ''} = {}) {
   const options = stores.map(s => {
     const l = labelFor(s);
-    return {id: s.id, label: l ? l.label : s.name, sub: l ? s.name : '', color: l ? l.color : '#e4e2d6', order: l ? LABELS.indexOf(l) : 99};
+    return {id: s.id, label: l ? l.label : workplaceName(s,(ko,en)=>lang==='en'?en:ko), sub: l ? s.name : '', color: l ? l.color : '#e4e2d6', order: l ? LABELS.indexOf(l) : 99};
   }).sort((a, b) => a.order - b.order);
   if (factory) options.push({...FACTORY, sub: lang === 'ko' ? '생산 · 배분' : 'Production'});
   if (hr && options.length) options.push({id: 'hr', label: '📊 HR Management', sub: lang === 'ko' ? '지각·발주·품절·직원 관리' : 'Attendance · orders · stock · staff', color: '#5b4a6b', dark: true});
@@ -87,7 +88,7 @@ export function wideLast(options, i) {
 export function workplaceBadge({store, factory=false, lang = 'ko'} = {}) {
   if (!factory && !store) return '';
   const l = store ? labelFor(store) : null;
-  const title = factory ? (lang === 'ko' ? '공장' : 'Factory') : (l ? `${l.label} · ${store.name}` : store.name);
+  const title = factory ? (lang === 'ko' ? '공장' : 'Factory') : (l ? `${l.label} · ${store.name}` : workplaceName(store,(ko,en)=>lang==='en'?en:ko));
   const color = factory ? FACTORY.color : (l ? l.color : '#e4e2d6');
   return `<div class="workplace-badge${factory ? ' dark' : ''}" style="--c:${color}"><span><small>${lang === 'ko' ? '지금 근무지' : 'Working at'}</small>${esc(title)}</span><button type="button" data-workplace-switch>${lang === 'ko' ? '바꾸기' : 'Switch'}</button></div>`;
 }

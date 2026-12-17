@@ -1,4 +1,4 @@
-import {pendingFor,canAdminAccounts,blockLabel} from './workplaces.mjs?v=20261209-labels';
+import {pendingFor,canAdminAccounts,blockLabel,workplaceName} from './workplaces.mjs?v=20261216-external-workplace';
 export const accessOptions=[['employee','매장 직원','Store employee'],['manager','매장 매니저','Store manager'],['employee_factory','매장 직원 + 공장 직원','Store + factory employee'],['employee_factory_manager','매장 직원 + 공장 매니저','Store employee + factory manager'],['manager_factory_staff','매장 매니저 + 공장 직원','Store manager + factory employee'],['manager_factory','매장 매니저 + 공장 매니저','Store + factory manager'],['general_manager','총괄매니저 · 전 매장','General manager · all stores'],['factory_staff','공장 직원','Factory employee'],['factory_manager','공장 매니저','Factory manager'],['midland_owner','미드랜드 최종관리자','Midland administrator']];
 export const combinedKinds=['employee_factory','employee_factory_manager','manager_factory_staff','manager_factory'];
 export function accountKind(a){if(a.role==='owner')return 'owner';if(a.role==='manager'&&a.general_manager)return 'general_manager';if(a.role==='factory'){if((a.store_ids||[]).length)return a.store_manager?(a.factory_manager?'manager_factory':'manager_factory_staff'):(a.factory_manager?'employee_factory_manager':'employee_factory');return a.factory_manager?'factory_manager':'factory_staff';}return a.role;}
@@ -34,7 +34,7 @@ export const isAccountAdmin=p=>p?.role==='owner'||!!p?.account_admin;
 // 짧은 말: 승인 · 거절 · 차단
 export const friendly={approve:['✅ 승인','✅ Approve'],reject:['🙅 거절','🙅 Decline'],edit:['✏️ 권한 바꾸기','✏️ Change access']};
 export function renderAccounts(host,c){
- const {profile,preview,t,esc,db,act,say,stores}=c;
+ const {profile,preview,t,esc,db,act,say,stores:rawStores}=c;const stores=rawStores.map(s=>({...s,name:workplaceName(s,t)}));
  if(!canAdminAccounts(profile)){host.innerHTML='';return;}if(preview){host.innerHTML=`<div class="panel"><h2>${t('가입 승인·접근 관리','Approvals & access')}</h2><p>${t('담당 매장에 들어온 근무지 요청을 승인·반려하고 직원의 해당 매장 접근을 해제하는 메뉴입니다. 실제 가입자 정보와 처리는 최종관리자 실제 화면에서 확인해 주세요.','Approve or decline workplace requests for managed stores and remove store access. Return to the live owner workspace to manage real accounts.')}</p></div>`;return;}
  const alive=()=>host.isConnected!==false;
  if(rows===null&&!pending){pending=true;db.rpc('kream_list_accounts').then(r=>{pending=false;if(!alive())return;if(r.error){loadError=true;rows=[];}else{rows=r.data||[];loadError=false;}renderAccounts(host,c);}).catch(()=>{pending=false;if(alive()){loadError=true;rows=[];renderAccounts(host,c);}});}
