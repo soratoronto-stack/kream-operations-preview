@@ -1,4 +1,4 @@
-import {loadCakeData} from './cake-dispatch.mjs?v=20261217-cake-preparation-v2';
+import {loadCakeData} from './cake-dispatch.mjs?v=20261217-cake-flavor-order';
 import {externalPreparationOrders} from './dispatch-external.mjs?v=20261216-external-factory-flow';
 import {dispatchCakeReminders} from './dispatch-cake-reminders.mjs';
 import {dispatchOrdersForDate} from './dispatch-date.mjs?v=20261122-pending-date';
@@ -9,7 +9,7 @@ import {renderExternalDispatch} from './external-dispatch.mjs?v=20261217-cake-pr
 import {unshippedItem,unshippedTools,bindUnshipped,hasUnshippedEdits,clearUnshippedState} from './unshipped.mjs?v=20261124-storage';
 import {orderReference} from './presentation.mjs?v=20261103-clean-confirmation';
 import {workTime} from './work-records.mjs?v=20261102-drag';
-import {renderStorageDispatch,hasStorageDispatchEdits,clearStorageDispatch} from './dispatch-storage.mjs?v=20261217-cake-preparation-v2';
+import {renderStorageDispatch,hasStorageDispatchEdits,clearStorageDispatch} from './dispatch-storage.mjs?v=20261217-cake-flavor-order';
 import {storageUnit,numberedStore} from './dispatch-storage-model.mjs?v=20261217-cake-preparation-v2';
 export function dispatchQuantityLabel(p,value,lang='ko'){const n=Number(value);return halfBoxCount(p)===32&&Number.isFinite(n)&&n%32===0?(lang==='en'?`${n/64} box (${n} pcs)`:`${n/64}박스(${n}개)`):quantityLabel(p,value);}
 export function dispatchInputQuantity(p,value){return inputQuantity(p,value);}

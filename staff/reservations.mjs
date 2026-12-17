@@ -1,3 +1,4 @@
+import {compareCakeFlavors} from './cake-flavor-order.mjs?v=20261217-cake-flavor-order';
 import {pushState,enablePush,defaultTopics} from './push.mjs?v=20261217-cake-preparation';
 let generation=0;
 const ready=new Set(['processing','completed']);
@@ -11,7 +12,7 @@ export function manufacturingTotals(rows){
   const key=JSON.stringify([i.name,[...options].sort((a,b)=>`${a.label}:${a.value}`.localeCompare(`${b.label}:${b.value}`))]);
   const item=totals.get(key)||{name:i.name,options,quantity:0};item.quantity+=Number(i.quantity)||0;totals.set(key,item);
  }
- return [...totals.values()];
+ return [...totals.values()].sort(compareCakeFlavors);
 }
 export const hasCakeMessage=r=>Boolean(r.items?.length&&(r.customer_note?.trim()||r.items.some(i=>(i.options||[]).some(o=>/message|letter|inscription|text|문구|메시지|메세지/i.test(o.label)&&o.value?.trim()))));
 export const messageDone=r=>Boolean(r.content_hash&&r.content_hash===r.reviewed_hash);

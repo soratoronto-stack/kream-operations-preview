@@ -1,3 +1,4 @@
+import {compareCakeFlavors} from './cake-flavor-order.mjs?v=20261217-cake-flavor-order';
 import {readAllRows} from './read-rows.mjs';
 import {cakeLines,cakeGroups,cakePendingForStore,cakeReferences,splitCakeChecks} from './cake-preparation-model.mjs?v=20261217-cake-preparation';
 import {restoreWorkflowFocus} from './workflow-shared.mjs?v=20261214-yorkmills';
@@ -24,6 +25,7 @@ export function watchCakeData(host,{db,key,load,initial,onChange,onError}){
 const key=(date,g,size)=>JSON.stringify([date,g.key,size]);
 export function reservedCakeTable(data,c,completed=false){
  const {t,esc,date,lang}=c,groups=cakeGroups(cakeLines(data?.reservations,data?.shipments).filter(l=>!l.finalized));
+ groups.sort(compareCakeFlavors);
  const shown=groups.filter(g=>g.lines.every(l=>l.checked)===completed);if(!shown.length)return '';
  const sizes=[4,6,8],extra=[...new Set(shown.flatMap(g=>g.lines.map(l=>l.size)).filter(s=>!sizes.includes(s)))];
  const row=(g,cols,offset)=>`<tr class="${offset%2?'sd-shaded':''}"><th scope="row">${esc(lang==='en'?g.flavorEn:g.flavorKo)}${g.recipe.length?`<small>${esc(g.recipe.map(o=>o.value).join(' · '))}</small>`:''}<small class="sd-flavor-total">${g.lines.reduce((n,l)=>n+(completed?l.actual:l.quantity),0)} ${t('개','pcs')}</small></th>${cols.map(size=>{const lines=g.lines.filter(l=>l.size===size),total=lines.reduce((n,l)=>n+l.quantity,0),d=drafts.get(key(date,g,size));return `<td>${total?(completed?lines.reduce((n,l)=>n+l.actual,0):`<input type="number" inputmode="numeric" min="0" max="${total}" step="1" value="${esc(d?.value??lines.reduce((n,l)=>n+l.actual,0))}" id="cake-qty-${esc(encodeURIComponent(g.key))}-${size??'unknown'}" data-cake-quantity="${esc(g.key)}" data-cake-size="${size??'unknown'}" aria-label="${esc(g.flavorEn+' '+(size??t('크기 확인','check size')))}" ${c.preview?'disabled':''}>`):'—'}</td>`;}).join('')}<td><div class="sd-actions">${completed?`<button type="button" data-cake-undo="${esc(g.key)}" ${c.preview?'disabled':''}>${t('되돌리기','Undo')}</button>`:`<button type="button" data-cake-send="${esc(g.key)}" ${c.preview?'disabled':''}>${t('출고','Send')}</button><button type="button" data-cake-none="${esc(g.key)}" ${c.preview?'disabled':''}>${t('미출고','Not sent')}</button>`}</div></td></tr>`;

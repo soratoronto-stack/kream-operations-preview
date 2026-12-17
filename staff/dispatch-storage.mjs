@@ -1,4 +1,4 @@
-import {cakeHistoryMarkup,loadCakeData,watchCakeData,clearCakeDispatch,hasCakeDrafts,reservedCakeTable,cakeRequestsMarkup,cakeDestination,bindCakeChecks,finalizeCakes,cakePendingForStore,cakeLines} from './cake-dispatch.mjs?v=20261217-cake-preparation-v2';
+import {cakeHistoryMarkup,loadCakeData,watchCakeData,clearCakeDispatch,hasCakeDrafts,reservedCakeTable,cakeRequestsMarkup,cakeDestination,bindCakeChecks,finalizeCakes,cakePendingForStore,cakeLines} from './cake-dispatch.mjs?v=20261217-cake-flavor-order';
 import {workTime} from './work-records.mjs?v=20261102-drag';
 import {verifyExternalDispatch,isYorkMillsDestination} from './dispatch-external.mjs?v=20261216-external-factory-flow';
 import {watchWorkflow,workflowMap,workflowKey,workflowTokens,dispatchSharedEntries,restoreWorkflowFocus,sharedStatus} from './workflow-shared.mjs?v=20261214-yorkmills';

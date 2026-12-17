@@ -1,5 +1,5 @@
 import {readAllRows} from './read-rows.mjs';
-import {watchCakeData} from './cake-dispatch.mjs?v=20261217-cake-preparation-v2';
+import {watchCakeData} from './cake-dispatch.mjs?v=20261217-cake-flavor-order';
 import {receivingSourceStores} from './receiving-sources.mjs?v=20261203-receiving-sources';
 import {restoreWorkflowFocus} from './workflow-shared.mjs?v=20261214-yorkmills';
 const edits=new Map(),expanded=new Set();

@@ -17,7 +17,7 @@ import {countPhase,closingCarryover,countProgress} from './count-game-policy.mjs
 import {withSheetRule} from './sheet-recommendations.mjs?v=20261201-pr12-reviewed';
 import {sheetUnitPolicy} from './sheet-unit-policy.mjs?v=20261122-game-fixed';
 import {incomingQuantity} from './count-planning.mjs?v=20261122-game-fixed';
-import {renderReservations} from './reservations.mjs?v=20261217-cake-preparation';
+import {renderReservations} from './reservations.mjs?v=20261217-cake-flavor-order';
 import {openMyAccount} from './my-account.mjs?v=20261122-account-dialog';
 import {chooseWorkplace,clearWorkplaceChoice,workplaceBadge,bindWorkplaceSwitch,assignedWorkplaces} from './entry-chooser.mjs?v=20261216-external-workplace';
 import {canFinalizeMidland,midlandReviewStatus,workflowError,requestMidlandReview,renderGroupedOrderHistory} from './order-review.mjs?v=20261203-group-notes';
@@ -56,14 +56,14 @@ import {renderClover} from './clover.mjs?v=20261106-all-cheesecake-trays';
 import {renderOverview} from './overview.mjs?v=20261119-garnish-sequence';
 import {stockDisplay,stockDisplayFactor,stockInput} from './stock-units.mjs?v=20261122-cookie-pieces';
 import {stockFields,bindStock,hasStockEdits,stockNumbers} from './store-stock.mjs?v=20261201-pr12-reviewed';
-import {renderDispatch} from './dispatch.mjs?v=20261217-cake-preparation-v2';
+import {renderDispatch} from './dispatch.mjs?v=20261217-cake-flavor-order';
 import {renderProduction} from './production.mjs?v=20261217-midland-bombs-category';
 import {renderCashCount} from './cash-count.mjs?v=20261215-worklog';
 import {renderTeam} from './team.mjs?v=20261217-cake-preparation';
 import {renderHR,canUseHR} from './hr.mjs?v=20261217-cake-preparation';
 import {renderWaste,todayToronto} from './waste.mjs?v=20261102-whole-quantity';
 import {navigationGroups,orderedPages,previewRoles,visiblePages,canPreview,isFactoryRole,scopePreview} from './access.mjs?v=20261216-request-catalog';
-import {renderReceiving,renderGuides,hasModuleEdits as hasOtherModuleEdits,clearModuleState as clearOtherModuleState} from './operations.mjs?v=20261217-cake-preparation-v2';
+import {renderReceiving,renderGuides,hasModuleEdits as hasOtherModuleEdits,clearModuleState as clearOtherModuleState} from './operations.mjs?v=20261217-cake-flavor-order';
 
 import {artwork,deliveryLabel,filterProducts,needsOrder,frequentIds,favoriteIds,orderReference} from './presentation.mjs?v=20261106-below-minimum';
 import {tomorrowToronto,validItems,sameBasketItems,saveSharedBasket as saveDraft,submitSharedBasket as submitDraft,aggregate} from './core.mjs?v=20261209-note-punctuation';
