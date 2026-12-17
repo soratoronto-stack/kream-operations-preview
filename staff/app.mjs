@@ -1,4 +1,4 @@
-import {watchExternalRequestAlerts,stopExternalRequestAlerts} from './external-request-alerts.mjs?v=20261216-external-factory-flow';
+import {watchExternalRequestAlerts,stopExternalRequestAlerts} from './external-request-alerts.mjs?v=20261216-external-alerts-collapsed';
 import {reconcileBasketSave} from './basket-sync.mjs?v=20261209-basket-sync';
 import {renderSharedTasks,hasSharedTaskEdits,clearSharedTasks,watchOpsNotifications,stopOpsNotificationWatch} from './shared-tasks.mjs?v=20261209-reply-direct-save';
 import {canUseOpsTasks} from './shared-tasks-model.mjs';
