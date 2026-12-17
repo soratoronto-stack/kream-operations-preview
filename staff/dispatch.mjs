@@ -1,16 +1,16 @@
-import {loadCakeData} from './cake-dispatch.mjs?v=20261217-cake-preparation';
+import {loadCakeData} from './cake-dispatch.mjs?v=20261217-cake-preparation-v2';
 import {externalPreparationOrders} from './dispatch-external.mjs?v=20261216-external-factory-flow';
 import {dispatchCakeReminders} from './dispatch-cake-reminders.mjs';
 import {dispatchOrdersForDate} from './dispatch-date.mjs?v=20261122-pending-date';
 import {sortProductRows} from './order-layout.mjs?v=20261119-garnish-sequence';
 import {confirmDispatchSummary} from './dispatch-confirmation.mjs?v=20261105-dispatch-submit';
 import {halfBoxCount,unitLabel,quantityLabel,boxAmount,displayQuantity,inputQuantity} from './packing.mjs?v=20261119-memo-items';
-import {renderExternalDispatch} from './external-dispatch.mjs?v=20261214-yorkmills';
+import {renderExternalDispatch} from './external-dispatch.mjs?v=20261217-cake-preparation-v2';
 import {unshippedItem,unshippedTools,bindUnshipped,hasUnshippedEdits,clearUnshippedState} from './unshipped.mjs?v=20261124-storage';
 import {orderReference} from './presentation.mjs?v=20261103-clean-confirmation';
 import {workTime} from './work-records.mjs?v=20261102-drag';
-import {renderStorageDispatch,hasStorageDispatchEdits,clearStorageDispatch} from './dispatch-storage.mjs?v=20261217-cake-preparation';
-import {storageUnit,numberedStore} from './dispatch-storage-model.mjs?v=20261217-cake-preparation';
+import {renderStorageDispatch,hasStorageDispatchEdits,clearStorageDispatch} from './dispatch-storage.mjs?v=20261217-cake-preparation-v2';
+import {storageUnit,numberedStore} from './dispatch-storage-model.mjs?v=20261217-cake-preparation-v2';
 export function dispatchQuantityLabel(p,value,lang='ko'){const n=Number(value);return halfBoxCount(p)===32&&Number.isFinite(n)&&n%32===0?(lang==='en'?`${n/64} box (${n} pcs)`:`${n/64}박스(${n}개)`):quantityLabel(p,value);}
 export function dispatchInputQuantity(p,value){return inputQuantity(p,value);}
 export function dispatchRemaining(order,dispatches){const sum={};for(const d of dispatches.filter(d=>d.order_id===order.id))for(const i of d.kream_dispatch_items||[])sum[i.product_id]=(sum[i.product_id]||0)+Number(i.quantity);return (order.kream_order_items||[]).map(i=>({...i,dispatched:Math.round((sum[i.product_id]||0)*1000)/1000,remaining:Math.max(0,Math.round((Number(i.quantity)-(sum[i.product_id]||0))*1000)/1000)}));}

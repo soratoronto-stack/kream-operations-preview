@@ -77,7 +77,7 @@ export function buildStorageRows(orders,catalog,dispatches,date){
 }
 export function storageGroups(rows){
  const groups=[],byKey=new Map();
- for(const row of rows){const family=row.family,k=family?JSON.stringify([row.zone,family.key,row.order_unit]):row.key;let g=byKey.get(k);if(!g){g={key:k,zone:row.zone,family,rows:[]};byKey.set(k,g);groups.push(g);}g.rows.push(row);}
+ for(const row of rows){const family=row.family,groupUnit=family?.key==='walkin-cakes'&&['EA','ea','개','낱개'].includes(row.order_unit)?'piece':row.order_unit,k=family?JSON.stringify([row.zone,family.key,groupUnit]):row.key;let g=byKey.get(k);if(!g){g={key:k,zone:row.zone,family,rows:[]};byKey.set(k,g);groups.push(g);}g.rows.push(row);}
  return groups;
 }
 export const rowEntryKey=(row,store)=>JSON.stringify([row.key,store]);

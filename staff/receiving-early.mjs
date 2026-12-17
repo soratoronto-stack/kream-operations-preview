@@ -1,4 +1,4 @@
-import {displayQuantity,storageUnit} from './dispatch-storage-model.mjs?v=20261217-cake-preparation';
+import {displayQuantity,storageUnit} from './dispatch-storage-model.mjs?v=20261217-cake-preparation-v2';
 // 공장 출고 확정 전 입고 (1·3·4호점): 공장이 출고 준비에서 저장한 수량을 미리 보여주고,
 // 물건이 오면 "입고 시작"으로 출고를 자동 확정한 뒤 원래 입고확인 흐름으로 넘어가요. 미들랜드는 보이지 않아요.
 let timer = null, last = '', lastFetch = 0, lastRows = null, lastStore = '', generation=0;

@@ -12,7 +12,7 @@ Approved date rule: reserved cakes use pickup_date, and walk-in cakes retain the
 - Preparation alerts: 09:00 America/Toronto, five-minute existing push job, today/tomorrow cake quantities. Recipients: the confirmed Pr@pti123 identity and active factory managers. Existing enabled devices retain other notification topics; other devices must grant notification permission.
 
 Validation:
-- 37 targeted model/reservation/storage/receiving-source tests passed.
+- 38 targeted model/reservation/storage/receiving-source tests passed.
 - 17 existing delivery tests passed.
 - Korean & English dispatch UI at 320/390px: no horizontal overflow; direct edits, send/missing/undo and vehicle loading verified with disposable browser fixtures.
 - Korean 390px and English 320px receiving UI: partial/missing/undo/completion, original pickup date and receiving actor verified.
@@ -20,3 +20,5 @@ Validation:
 - No real pickup booking was dispatched or received during testing; all test SQL fixtures rolled back.
 - Phone push planning/counts and recipient/device eligibility verified without sending staff test pushes. At verification: Pr@pti123 had no enabled device; Hana had one. Actual device delivery still requires recipient permission.
 - The existing five-minute push cron is active; no unrelated notification, ordering, settlement, stock or authentication workflow was replaced.
+
+Live verification: December 18 displayed 8 reserved cakes; December 17 displayed only that date’s walk-in cakes. Equivalent EA/개 individual cake units share one flavor matrix without converting source-order units. Delivery expand/collapse was verified in the authenticated live screen.
