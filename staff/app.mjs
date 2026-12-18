@@ -1,4 +1,4 @@
-import {renderExternalReturns,hasReturnEdits,clearReturnState} from './external-returns.mjs?v=20261217-returns';
+import {renderExternalReturns,hasReturnEdits,clearReturnState} from './external-returns.mjs?v=20261218-return-edit';
 import {watchExternalRequestAlerts,stopExternalRequestAlerts} from './external-request-alerts.mjs?v=20261216-external-alerts-collapsed';
 import {reconcileBasketSave} from './basket-sync.mjs?v=20261209-basket-sync';
 import {renderSharedTasks,hasSharedTaskEdits,clearSharedTasks,watchOpsNotifications,stopOpsNotificationWatch} from './shared-tasks.mjs?v=20261209-reply-direct-save';
