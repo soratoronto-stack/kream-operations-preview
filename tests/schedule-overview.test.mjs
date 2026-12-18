@@ -30,8 +30,15 @@ test('one timecard cannot mark both split shifts working',()=>{
 });
 test('Toronto date/week boundary and navigation permission',()=>{
  assert.equal(localParts('2026-12-21T02:00:00Z').date,'2026-12-20');assert.equal(weekStart('2026-12-20'),'2026-12-14');
- const pages=[['team'],['production']];
- assert.equal(navigationGroups(pages,'factory',false).flatMap(g=>g.pages).some(p=>p[0]==='team'),false);
- assert.equal(navigationGroups(pages,'factory',true).flatMap(g=>g.pages).some(p=>p[0]==='team'),true);
- assert.equal(navigationGroups(pages,'midland_owner',true).flatMap(g=>g.pages).some(p=>p[0]==='team'),false);
+ const pages=[['schedulecheck'],['team'],['production']];
+ assert.equal(navigationGroups(pages,'factory',false).flatMap(g=>g.pages).some(p=>p[0]==='schedulecheck'),false);
+ assert.equal(navigationGroups(pages,'factory',true).flatMap(g=>g.pages).some(p=>p[0]==='schedulecheck'),true);
+ assert.equal(navigationGroups(pages,'midland_owner',true).flatMap(g=>g.pages).some(p=>p[0]==='schedulecheck'),false);
+});
+
+test('overview is top-level beside HR and legacy scheduling stays separate',()=>{
+ const pages=[['overview'],['hr'],['schedulecheck'],['team'],['production']];
+ const owner=navigationGroups(pages,'owner',true);assert.deepEqual(owner.slice(0,2).flatMap(g=>g.pages.map(p=>p[0])),['overview','hr','schedulecheck']);
+ assert.ok(owner.find(g=>g.key==='stores').pages.some(p=>p[0]==='team'));
+ const factory=navigationGroups(pages,'factory',true).flatMap(g=>g.pages);assert.ok(factory.some(p=>p[0]==='schedulecheck'));assert.ok(!factory.some(p=>p[0]==='team'));
 });

@@ -1,16 +1,12 @@
-import {renderTeam} from './team.mjs?v=20261217-cake-preparation';
 import {OVERVIEW_STORES,overviewAllowed,dayOverview,addDays,weekStart,localParts,timeValue} from './schedule-overview-model.mjs?v=20261218-three-stores';
 let dispose=null;
 export function disposeScheduleOverview(){dispose?.();dispose=null;}
 export function renderScheduleWorkspace(host,c){
  disposeScheduleOverview();
- if(!overviewAllowed(c.profile,c.preview)){renderTeam(host,c);return;}
+ if(!overviewAllowed(c.profile,c.preview)){host.innerHTML='<p>'+c.t('스케줄확인 접근 권한이 없어요.','Schedule overview access is required.')+'</p>';return;}
  const esc=c.esc,t=c.t;
- host.innerHTML='<section class="schedule-overview" aria-label="'+t('3개 지점 근무 현황','Three-store staffing overview')+'"></section><details class="so-existing" open><summary>'+t('기존 스케줄 · 출퇴근 · 요청 관리','Schedule editor · clock in/out · requests')+'</summary><div data-existing-team></div></details>';
- const board=host.querySelector('.schedule-overview'),legacy=host.querySelector('[data-existing-team]');
- // Existing schedule/timecard permissions and forms remain in their original workspace.
- if((c.stores||[]).some(s=>OVERVIEW_STORES.includes(s.id)))renderTeam(legacy,c);
- else host.querySelector('.so-existing').hidden=true;
+ host.innerHTML='<section class="schedule-overview" aria-label="'+t('3개 지점 근무 현황','Three-store staffing overview')+'"></section>';
+ const board=host.querySelector('.schedule-overview');
  let tab='day',week=weekStart(localParts(new Date()).date),followCurrent=true,data=null,loading=false,failed=false,dead=false,request=0;
  const name=s=>t({'downtown':'1 다운타운','richmond-hill':'3 리치몬드힐',finch:'4 핀치'}[s],{'downtown':'1 DT','richmond-hill':'3 RICH',finch:'4 FINCH'}[s]);
  const label=s=>({working:t('근무 중','Working'),break:t('휴식 중','On break'),planned:t('출근 전','Not clocked in'),done:t('퇴근 완료','Clocked out'),stale:t('퇴근 확인 필요','Check clock-out'),unassigned:t('담당자 미정','Unassigned')})[s];
