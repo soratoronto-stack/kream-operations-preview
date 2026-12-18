@@ -1,4 +1,4 @@
-import {OVERVIEW_STORES,overviewAllowed,dayOverview,addDays,weekStart,localParts,timeValue} from './schedule-overview-model.mjs?v=20261218-unregistered';
+import {OVERVIEW_STORES,overviewAllowed,dayOverview,addDays,weekStart,localParts,timeValue} from './schedule-overview-model.mjs?v=20261218-schedule-week';
 let dispose=null;
 export function disposeScheduleOverview(){dispose?.();dispose=null;}
 export function renderScheduleWorkspace(host,c){
@@ -12,7 +12,7 @@ export function renderScheduleWorkspace(host,c){
  const label=s=>({working:t('근무 중','Working'),break:t('휴식 중','On break'),planned:t('출근 전','Not clocked in'),done:t('퇴근 완료','Clocked out'),stale:t('퇴근 확인 필요','Check clock-out'),pending:t('가입 대기','Awaiting signup'),unassigned:t('담당자 미정','Unassigned')})[s];
  const mark=s=>s==='working'?'● ':s==='break'?'Ⅱ ':s==='done'?'✓ ':'';
  const clock=iso=>iso?timeValue(localParts(iso).min):'';
- const range=p=>p.start_min==null?t('예정 근무 없음','No scheduled shift'):timeValue(p.start_min)+'–'+timeValue(p.end_min)+(p.end_min>=1440?t(' +1일',' +1d'):'');
+ const range=p=>p.start_min==null?t('예정 근무 없음','No scheduled shift'):timeValue(p.start_min)+'–'+(p.end_pending?t('미정','TBD'):timeValue(p.end_min))+(p.end_min>=1440?t(' +1일',' +1d'):'');
  const md=s=>s?.slice(5).replace('-','/');
  function draw(){
   if(dead||!board.isConnected)return;
@@ -39,7 +39,7 @@ export function renderScheduleWorkspace(host,c){
  async function load(){
   if(dead||!board.isConnected)return;
   const seq=++request,requestedWeek=week;loading=true;draw();
-  try{const r=await c.db.rpc('kream_schedule_overview',{p_week:requestedWeek});if(dead||seq!==request)return;if(r.error)throw r.error;if(!r.data||!Array.isArray(r.data.shifts)||!Array.isArray(r.data.attendance))throw Error('Invalid staffing data');data=r.data;failed=false;}
+  try{const r=await c.db.rpc('kream_schedule_overview_with_pending',{p_week:requestedWeek});if(dead||seq!==request)return;if(r.error)throw r.error;if(!r.data||!Array.isArray(r.data.shifts)||!Array.isArray(r.data.attendance))throw Error('Invalid staffing data');data=r.data;failed=false;}
   catch(e){if(!dead&&seq===request){failed=true;if(e?.code==='42501'){data=null;c.profile.schedule_overview_access=false;}}}
   finally{if(!dead&&seq===request){loading=false;draw();}}
  }

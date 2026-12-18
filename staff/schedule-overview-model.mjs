@@ -7,7 +7,7 @@ const state=(c,now)=>stale(c,now)?'stale':c.clock_out?'done':c.on_break?'break':
 export function dayOverview(data){
  const now=data.captured_at,day=data.today,used=new Set(),cards=(data.attendance||[]).filter(c=>OVERVIEW_STORES.includes(c.store_id));
  const rows=(data.shifts||[]).filter(s=>OVERVIEW_STORES.includes(s.store_id)&&(s.shift_date===day||s.shift_date===addDays(day,-1)&&s.end_min>1440&&new Date(zonedToISO(s.shift_date,s.end_min))>new Date(zonedToISO(day,0)))).map(s=>{
-  const start=new Date(zonedToISO(s.shift_date,s.start_min)).getTime(),end=new Date(zonedToISO(s.shift_date,s.end_min)).getTime();
+  const start=new Date(zonedToISO(s.shift_date,s.start_min)).getTime(),end=new Date(zonedToISO(s.shift_date,s.end_pending?1440:s.end_min)).getTime();
   const card=cards.filter(c=>!used.has(c.id)&&c.user_id===s.user_id&&c.store_id===s.store_id&&new Date(c.clock_in).getTime()>=start-4*3600000&&new Date(c.clock_in).getTime()<end).sort((a,b)=>Math.abs(new Date(a.clock_in)-start)-Math.abs(new Date(b.clock_in)-start))[0];
   if(card)used.add(card.id);
   return {...s,status:card?state(card,now):s.user_id?'planned':s.unregistered?'pending':'unassigned',clock_in:card?.clock_in||null,clock_out:card?.clock_out||null};

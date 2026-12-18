@@ -12,6 +12,11 @@ const now='2026-12-18T19:20:00Z';
 const shift=(id,user,date='2026-12-18',start=540,end=1020)=>({id,user_id:user,name:user,store_id:'downtown',shift_date:date,start_min:start,end_min:end});
 const card=(id,user,clock_in='2026-12-18T14:00:00Z',extra={})=>({id,user_id:user,name:user,store_id:'downtown',clock_in,clock_out:null,on_break:false,...extra});
 const data=(shifts,attendance)=>({today:'2026-12-18',captured_at:now,shifts,attendance});
+test('unconfirmed end remains null and uses actual punches for status',()=>{
+ const s={...shift('tbd','a','2026-12-18',450,null),end_pending:true};
+ let out=dayOverview(data([s],[]));assert.equal(out[0].end_min,null);assert.equal(out[0].status,'planned');
+ out=dayOverview(data([s],[card('a','a')]));assert.equal(out[0].status,'working');assert.equal(out[0].end_min,null);
+});
 test('only three stores and approved active viewers',()=>{
  assert.deepEqual(OVERVIEW_STORES,['downtown','richmond-hill','finch']);
  assert.equal(overviewAllowed({active:true,role:'factory',schedule_overview_access:true}),true);
