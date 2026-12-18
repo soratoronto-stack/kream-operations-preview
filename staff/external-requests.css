@@ -56,3 +56,6 @@
 .er-catalog .ow-categories:not(.ow-subcategories){margin-bottom:0}
 .er-catalog .ow-subcategories{border-top:1px solid #dcc7bc;margin-top:8px;padding-top:8px}
 .er-catalog .ow-categories:not(.ow-subcategories) button[aria-pressed=true]{background:#f4512b;border-color:#f4512b;color:#fff}
+
+.er-modes{grid-template-columns:repeat(4,minmax(0,1fr))}.er-return-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.er-return-separate{font-size:12px;margin:7px 0}.er-returns .er-return-complete{width:100%;margin-top:10px;min-height:44px}.er-returns .er-return-form>details{margin:8px 0}.er-returns .ow-count input[type=number]{width:40px!important}.er-returns .er-day summary{padding:6px 0}.er-returns .er-items li{padding:4px 0}
+.er-return-tabs{margin-top:8px}

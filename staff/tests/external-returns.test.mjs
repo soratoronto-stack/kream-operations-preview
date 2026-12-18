@@ -1,0 +1,12 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {returnPayload,returnSources} from '../external-returns.mjs';
+import {recordMonths} from '../external-request-logic.mjs';
+import {navigationGroups,visiblePages} from '../access.mjs';
+const form={date:'2026-12-17',recipient_key:'pat',destination:'',note:'  return note  ',items:[{product_id:'b',quantity:2},{product_id:'a',quantity:3}]};
+test('return sources contain only approved locations',()=>assert.deepEqual(returnSources.map(x=>x[0]),['galleria-ktown','galleria-yorkmills','pat','other']));
+test('payload validates positive quantities and trims note',()=>assert.deepEqual(returnPayload(form).items,[{product_id:'a',quantity:3},{product_id:'b',quantity:2}]));
+test('reject zero, fractional, duplicate and empty entries',()=>{for(const items of [[],[{product_id:'a',quantity:0}],[{product_id:'a',quantity:1.2}],[{product_id:'a',quantity:1},{product_id:'a',quantity:2}]])assert.throws(()=>returnPayload({...form,items}));});
+test('custom source must have a name; unwanted sources rejected',()=>{assert.throws(()=>returnPayload({...form,recipient_key:'other'}));assert.throws(()=>returnPayload({...form,recipient_key:'bestco'}));assert.equal(returnPayload({...form,recipient_key:'other',destination:' Cafe '}).destination,'Cafe');});
+test('history groups returns by month then return date',()=>{const r=[{dispatch_date:'2026-11-30',created_at:'2026-12-01'},{dispatch_date:'2026-12-17',created_at:'2026-12-18'},{dispatch_date:'2026-12-17',created_at:'2026-12-17'}];const m=recordMonths(r);assert.equal(m[0].month,'2026-12');assert.equal(m[0].days[0].records.length,2);assert.equal(m[1].month,'2026-11');});
+test('returns menu stays in external workspace',()=>{const groups=navigationGroups([['galleriaReturns','↩','반품기록','Return records']], 'owner');assert.equal(groups.find(g=>g.key==='galleria').pages[0][0],'galleriaReturns');assert.ok(visiblePages('factory').includes('galleriaReturns'));assert.ok(visiblePages('employee').includes('galleriaReturns'));});

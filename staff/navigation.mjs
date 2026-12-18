@@ -9,3 +9,5 @@ export function lineIcon(key){return '<svg viewBox="0 0 24 24" width="28" height
 export function navigationTile(p,page,t,unread=0){const label=p[0]==='productionlog'?t('생산기록','Production records'):p[0]==='waste'?t('폐기기록','Waste records'):t(p[2],p[3]);return `<button data-page="${p[0]}" class="nav-tile ${page===p[0]?'active':''}"${page===p[0]?' aria-current="page"':''}><span class="nav-emoji" aria-hidden="true">${lineIcon(p[0])}</span><span class="nav-label">${label}</span>${p[0]==='tasks'?`<span class="ops-nav-badge" data-ops-unread ${unread?'':'hidden'}>${Number(unread)||0}</span>`:''}</button>`;}
 
 
+
+shapes.galleriaReturns='<path d="M9 4 3 10l6 6M3 10h11a7 7 0 0 1 7 7v4"/>';
