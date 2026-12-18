@@ -60,8 +60,8 @@ import {stockFields,bindStock,hasStockEdits,stockNumbers} from './store-stock.mj
 import {renderDispatch} from './dispatch.mjs?v=20261217-cake-flavor-order';
 import {renderProduction} from './production.mjs?v=20261217-midland-bombs-category';
 import {renderCashCount} from './cash-count.mjs?v=20261215-worklog';
-import {renderTeam} from './team.mjs?v=20261217-cake-preparation';
-import {renderScheduleWorkspace,disposeScheduleOverview} from './schedule-overview.mjs?v=20261218-schedule-check';
+import {renderTeam} from './team.mjs?v=20261218-unregistered';
+import {renderScheduleWorkspace,disposeScheduleOverview} from './schedule-overview.mjs?v=20261218-unregistered';
 import {renderHR,canUseHR} from './hr.mjs?v=20261217-cake-preparation';
 import {renderWaste,todayToronto} from './waste.mjs?v=20261102-whole-quantity';
 import {navigationGroups,orderedPages,previewRoles,visiblePages,canPreview,isFactoryRole,scopePreview} from './access.mjs?v=20261218-schedule-check';

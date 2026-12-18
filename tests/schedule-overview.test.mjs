@@ -2,6 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {dayOverview,overviewAllowed,OVERVIEW_STORES,weekStart,localParts} from '../staff/schedule-overview-model.mjs';
 import {navigationGroups} from '../staff/access.mjs';
+test('named unregistered shift is visible pending signup and links without replacing shift',()=>{
+ const pending={...shift('hyunju-1',null),name:'현주(T)',unregistered:true};
+ const before=dayOverview(data([pending],[]));assert.equal(before[0].name,'현주(T)');assert.equal(before[0].status,'pending');assert.equal(before[0].user_id,null);
+ const linked={...pending,user_id:'new-account',name:'현주',unregistered:false};
+ const after=dayOverview(data([linked],[]));assert.equal(after[0].id,before[0].id);assert.equal(after[0].start_min,before[0].start_min);assert.equal(after[0].end_min,before[0].end_min);assert.equal(after[0].status,'planned');
+});
 const now='2026-12-18T19:20:00Z';
 const shift=(id,user,date='2026-12-18',start=540,end=1020)=>({id,user_id:user,name:user,store_id:'downtown',shift_date:date,start_min:start,end_min:end});
 const card=(id,user,clock_in='2026-12-18T14:00:00Z',extra={})=>({id,user_id:user,name:user,store_id:'downtown',clock_in,clock_out:null,on_break:false,...extra});

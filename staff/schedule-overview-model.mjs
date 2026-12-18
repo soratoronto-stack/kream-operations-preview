@@ -10,7 +10,7 @@ export function dayOverview(data){
   const start=new Date(zonedToISO(s.shift_date,s.start_min)).getTime(),end=new Date(zonedToISO(s.shift_date,s.end_min)).getTime();
   const card=cards.filter(c=>!used.has(c.id)&&c.user_id===s.user_id&&c.store_id===s.store_id&&new Date(c.clock_in).getTime()>=start-4*3600000&&new Date(c.clock_in).getTime()<end).sort((a,b)=>Math.abs(new Date(a.clock_in)-start)-Math.abs(new Date(b.clock_in)-start))[0];
   if(card)used.add(card.id);
-  return {...s,status:card?state(card,now):s.user_id?'planned':'unassigned',clock_in:card?.clock_in||null,clock_out:card?.clock_out||null};
+  return {...s,status:card?state(card,now):s.user_id?'planned':s.unregistered?'pending':'unassigned',clock_in:card?.clock_in||null,clock_out:card?.clock_out||null};
  });
  for(const c of cards){if(used.has(c.id))continue;const status=state(c,now);if(!c.clock_out||localParts(c.clock_in).date===day||localParts(c.clock_out).date===day)rows.push({...c,id:'card-'+c.id,status,shift_date:null,start_min:null,end_min:null});}
  return rows.sort((a,b)=>OVERVIEW_STORES.indexOf(a.store_id)-OVERVIEW_STORES.indexOf(b.store_id)||(a.start_min??localParts(a.clock_in).min)-(b.start_min??localParts(b.clock_in).min)||a.name.localeCompare(b.name));

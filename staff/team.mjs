@@ -277,8 +277,9 @@ export async function renderTeam(host, c) {
     // 지각·안 옴·근무 중은 본인과 매니저(운영진)만 봐요
     const col = colorOf(s.store_id), st = manager || s.user_id === me ? shiftStatus(s, D().timecards) : {status: ''}, tg = [];
     if (!s.published) tg.push(`<span class="tm-tag">${t('초안', 'Draft')}</span>`);
+    const unregisteredName = !s.user_id && String(s.note||'').startsWith('미가입 직원:') ? s.note.slice('미가입 직원:'.length).trim() : '';
     const pendingSheetName = !s.user_id && String(s.note||'').startsWith('시트 이름 확인:');
-    if (!s.user_id) tg.push(`<span class="tm-tag">${pendingSheetName ? t('담당자 확인 필요','Person needs confirmation') : t('빈 근무', 'Open')}</span>`);
+    if (!s.user_id) tg.push(`<span class="tm-tag">${unregisteredName ? t('가입 대기','Awaiting signup') : pendingSheetName ? t('담당자 확인 필요','Person needs confirmation') : t('빈 근무', 'Open')}</span>`);
     if (st.late) tg.push(`<span class="tm-tag late">⚠ ${st.late}${t('분 늦음', 'm late')}</span>`);
     if (st.status === 'late_nocard') tg.push(`<span class="tm-tag late">⚠ ${t('아직 출근 안 함', 'Not clocked in yet')}</span>`);
     if (st.status === 'noshow') tg.push(`<span class="tm-tag noshow">✗ ${t('안 옴', 'No-show')}</span>`);
@@ -290,7 +291,7 @@ export async function renderTeam(host, c) {
     if (build) { const g = findTightGaps([s], D().shifts)[0]; if (g) tg.push(`<span class="tm-tag issue" style="background:#fef3c7;color:#92400e">🚗 ${esc(storeLabel(g.other.store_id, lang).split(' ')[0])} ${t(`${g.minutes}분 차이`, `${g.minutes} min gap`)}</span>`); }
     const picking = build && S.swapPick === s.id;
     return `<div class="tm-shift ${s.user_id === me ? 'mine' : ''} ${s.published ? '' : 'draft'}" style="background:${col.bg};border-left:5px solid ${col.line};${picking ? 'outline:3px solid #f59e0b;outline-offset:2px;' : ''}${build ? 'flex-wrap:wrap;' : ''}" ${build ? '' : `data-act="shift"`} data-id="${esc(s.id)}">
-      <div><div><b>${esc(fmtRange(s.start_min, s.end_min, lang))}</b> · <span class="who">${esc(pendingSheetName ? s.note.slice('시트 이름 확인:'.length).trim() : nameOf(s.user_id))}</span></div>
+      <div><div><b>${esc(fmtRange(s.start_min, s.end_min, lang))}</b> · <span class="who">${esc(unregisteredName || (pendingSheetName ? s.note.slice('시트 이름 확인:'.length).trim() : nameOf(s.user_id)))}</span></div>
       <small>${isKitchen(s) ? '<b style="background:#ffedd5;color:#9a3412;border-radius:8px;padding:1px 6px">🍳 ' + esc(t('키친', 'Kitchen')) + '</b> ' : ''}${esc(storeLabel(s.store_id, lang))}${s.position && !isKitchen(s) ? ' · ' + esc(s.position) : ''} · ${shiftHours(s)}h${s.note ? ' · ' + esc(s.note) : ''}</small><div>${tags(tg)}</div></div>
       ${canSwap ? `<button class="tm-btn small" style="flex:0 0 auto;background:#fff;color:#3b382f;border:1px solid ${col.line}" data-act="shift" data-id="${esc(s.id)}">🔁 ${t('교환하기', 'Swap')}</button>` : ''}${build ? quickBar(s) : ''}</div>`;
   }
