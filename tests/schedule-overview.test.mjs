@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {dayOverview,overviewAllowed,OVERVIEW_STORES,weekStart,localParts} from '../staff/schedule-overview-model.mjs';
+import {dayOverview,overviewAllowed,OVERVIEW_STORES,weekStart,localParts,scheduledMinutes,scheduledTotal,durationText} from '../staff/schedule-overview-model.mjs';
 import {navigationGroups} from '../staff/access.mjs';
 test('named unregistered shift is visible pending signup and links without replacing shift',()=>{
  const pending={...shift('hyunju-1',null),name:'현주(T)',unregistered:true};
@@ -52,4 +52,19 @@ test('overview is top-level beside HR and legacy scheduling stays separate',()=>
  const owner=navigationGroups(pages,'owner',true);assert.deepEqual(owner.slice(0,2).flatMap(g=>g.pages.map(p=>p[0])),['overview','hr','schedulecheck']);
  assert.ok(owner.find(g=>g.key==='stores').pages.some(p=>p[0]==='team'));
  const factory=navigationGroups(pages,'factory',true).flatMap(g=>g.pages);assert.ok(factory.some(p=>p[0]==='schedulecheck'));assert.ok(!factory.some(p=>p[0]==='team'));
+});
+
+test('scheduled durations and daily labor sum include split shifts and overnight ends',()=>{
+ const shifts=[shift('a','a','2026-12-18',450,840),shift('b','a','2026-12-18',900,1020),shift('night','b','2026-12-18',1380,1530)];
+ assert.equal(scheduledMinutes(shifts[0]),390);
+ assert.deepEqual(scheduledTotal(shifts),{minutes:660,pending:0});
+ assert.equal(durationText(390),'6시간 30분');assert.equal(durationText(390,'en'),'6h 30m');
+ assert.equal(durationText(660),'11시간');
+});
+test('unknown end cannot silently become zero or reduce a known total',()=>{
+ const shifts=[shift('a','a'),{...shift('pending','b'),end_min:null,end_pending:true}];
+ assert.deepEqual(scheduledTotal(shifts),{minutes:480,pending:1});
+ assert.equal(scheduledMinutes({start_min:450,end_min:null}),null);
+ assert.equal(scheduledMinutes({start_min:450,end_min:400}),null);
+ assert.equal(durationText(null),'미정');assert.deepEqual(scheduledTotal([]),{minutes:0,pending:0});
 });

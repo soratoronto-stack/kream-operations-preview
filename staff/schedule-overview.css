@@ -7,3 +7,5 @@
 
 /* Signup status must wrap inside narrow phone columns. */
 .so-week-table .so-shift small{white-space:normal}
+
+.so-store h3{flex-wrap:wrap;align-items:baseline}.so-total{font-size:11px;font-weight:600;line-height:1.5;display:inline-block}.so-hours{display:inline;font-size:11px;font-weight:500;color:#806d5e;line-height:1.5;overflow-wrap:normal}.so-day-total{font-size:11px;font-weight:700;color:#655044;line-height:1.5;margin-bottom:7px;padding-bottom:5px;border-bottom:1px solid #cdb6a6;overflow-wrap:anywhere}.so-day-total span{display:inline-block}.so-person strong .so-hours{font-size:11px}

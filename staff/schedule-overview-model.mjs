@@ -15,3 +15,17 @@ export function dayOverview(data){
  for(const c of cards){if(used.has(c.id))continue;const status=state(c,now);if(!c.clock_out||localParts(c.clock_in).date===day||localParts(c.clock_out).date===day)rows.push({...c,id:'card-'+c.id,status,shift_date:null,start_min:null,end_min:null});}
  return rows.sort((a,b)=>OVERVIEW_STORES.indexOf(a.store_id)-OVERVIEW_STORES.indexOf(b.store_id)||(a.start_min??localParts(a.clock_in).min)-(b.start_min??localParts(b.clock_in).min)||a.name.localeCompare(b.name));
 }
+
+// Published schedule duration, before any actual breaks or attendance adjustments.
+export function scheduledMinutes(shift){
+ if(shift.end_pending||!Number.isInteger(shift.start_min)||!Number.isInteger(shift.end_min)||shift.end_min<shift.start_min)return null;
+ return shift.end_min-shift.start_min;
+}
+export function scheduledTotal(shifts){
+ return shifts.reduce((sum,shift)=>{const minutes=scheduledMinutes(shift);if(minutes===null)sum.pending++;else sum.minutes+=minutes;return sum;},{minutes:0,pending:0});
+}
+export function durationText(minutes,lang='ko'){
+ if(minutes===null)return lang==='ko'?'미정':'TBD';
+ const hours=Math.floor(minutes/60),rest=minutes%60;
+ return lang==='ko'?`${hours}시간${rest?' '+rest+'분':''}`:`${hours}h${rest?' '+rest+'m':''}`;
+}
