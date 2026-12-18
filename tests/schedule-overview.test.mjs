@@ -1,0 +1,37 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {dayOverview,overviewAllowed,OVERVIEW_STORES,weekStart,localParts} from '../staff/schedule-overview-model.mjs';
+import {navigationGroups} from '../staff/access.mjs';
+const now='2026-12-18T19:20:00Z';
+const shift=(id,user,date='2026-12-18',start=540,end=1020)=>({id,user_id:user,name:user,store_id:'downtown',shift_date:date,start_min:start,end_min:end});
+const card=(id,user,clock_in='2026-12-18T14:00:00Z',extra={})=>({id,user_id:user,name:user,store_id:'downtown',clock_in,clock_out:null,on_break:false,...extra});
+const data=(shifts,attendance)=>({today:'2026-12-18',captured_at:now,shifts,attendance});
+test('only three stores and approved active viewers',()=>{
+ assert.deepEqual(OVERVIEW_STORES,['downtown','richmond-hill','finch']);
+ assert.equal(overviewAllowed({active:true,role:'factory',schedule_overview_access:true}),true);
+ for(const p of [{active:false,role:'owner',schedule_overview_access:true},{active:true,role:'midland_owner',schedule_overview_access:true},{active:true,role:'factory'}])assert.equal(overviewAllowed(p),false);
+ assert.equal(overviewAllowed({active:true,role:'owner',schedule_overview_access:true},true),false);
+});
+test('entire day includes not clocked in, working, break, completed',()=>{
+ const out=dayOverview(data(['a','b','c','d'].map(u=>shift(u,u)),[card('b','b'),card('c','c',undefined,{on_break:true}),card('d','d',undefined,{clock_out:'2026-12-18T18:00:00Z'})]));
+ assert.deepEqual(Object.fromEntries(out.map(r=>[r.name,r.status])),{a:'planned',b:'working',c:'break',d:'done'});
+});
+test('overdue clock-out never counts as active and Midland never appears',()=>{
+ const out=dayOverview(data([shift('a','a'),{...shift('mid','mid'),store_id:'midland'}],[card('old','a','2026-12-17T14:00:00Z'),{...card('mid','mid'),store_id:'midland'}]));
+ assert.deepEqual(out.map(r=>r.status),['planned','stale']);assert.equal(out.filter(r=>r.status==='working').length,0);
+});
+test('actual unscheduled work appears and overnight shift is retained',()=>{
+ const out=dayOverview(data([shift('night','night','2026-12-17',1320,1560)],[card('n','night','2026-12-18T03:00:00Z'),card('u','unscheduled')]));
+ assert.equal(out.find(r=>r.id==='night').status,'working');assert.equal(out.find(r=>r.name==='unscheduled').status,'working');assert.equal(out.length,2);
+});
+test('one timecard cannot mark both split shifts working',()=>{
+ const out=dayOverview(data([shift('first','a','2026-12-18',420,780),shift('second','a','2026-12-18',900,1320)],[card('a','a','2026-12-18T12:00:00Z',{clock_out:'2026-12-18T18:00:00Z'})]));
+ assert.deepEqual(out.map(r=>r.status),['done','planned']);
+});
+test('Toronto date/week boundary and navigation permission',()=>{
+ assert.equal(localParts('2026-12-21T02:00:00Z').date,'2026-12-20');assert.equal(weekStart('2026-12-20'),'2026-12-14');
+ const pages=[['team'],['production']];
+ assert.equal(navigationGroups(pages,'factory',false).flatMap(g=>g.pages).some(p=>p[0]==='team'),false);
+ assert.equal(navigationGroups(pages,'factory',true).flatMap(g=>g.pages).some(p=>p[0]==='team'),true);
+ assert.equal(navigationGroups(pages,'midland_owner',true).flatMap(g=>g.pages).some(p=>p[0]==='team'),false);
+});
