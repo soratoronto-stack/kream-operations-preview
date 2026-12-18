@@ -4,3 +4,6 @@
 .so-week-table tbody tr:nth-child(even)>th,.so-week-table tbody tr:nth-child(even)>td{background:#f7ede6}
 .so-week-table tbody tr>th,.so-week-table tbody tr>td{border-top:2px solid #cdb6a6}
 .so-week-table tbody tr.so-today>th{background:#fa512b;color:#fff}.so-week-table tbody tr.so-today>td{background:#fff0e6}
+
+/* Signup status must wrap inside narrow phone columns. */
+.so-week-table .so-shift small{white-space:normal}
