@@ -25,7 +25,7 @@ import {canFinalizeMidland,midlandReviewStatus,workflowError,requestMidlandRevie
 import {showSignupNotice} from './signup-notice.mjs?v=20261119-signup-notice';
 import {watchPendingAccess} from './access-resume.mjs?v=20261119-webapp-access';
 import {renderCosting} from './costing.mjs?v=20261106-costs';
-import {renderGalleriaWorkspace,canUseGalleria} from './galleria-workspace.mjs?v=20261217-returns';
+import {renderGalleriaWorkspace,canUseGalleria} from './galleria-workspace.mjs?v=20261221-cookie-options';
 import {validDeliveryDate,defaultReceiptDate,restoredReceiptDate,selectableReceiptDate,receiptRequestLabel,fullDeliveryDate,confirmDeliveryDate} from './delivery-date.mjs?v=20261209-basket-sync';
 import {subcategoryStyle} from './category-colors.mjs?v=20261104-drag-only';
 import {renderExternalDispatch} from './external-dispatch.mjs?v=20261217-cake-preparation-v2';
