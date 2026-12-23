@@ -12,16 +12,36 @@ const chrome=createPlayerChrome({target:window,render:visible=>{
  if(!visible&&controls.contains(document.activeElement))document.activeElement.blur();
 }});
 const ledger=new PreviewMenuRepository({active:false}),cache=new AtomicMenuCache(ledger);
-let active=null,index=0,timer=null,assetURL=null,polling=false,offlineTest=false,stopped=false;
+let active=null,index=0,timer=null,assetURL=null,polling=false,offlineTest=false,stopped=false,p01QualityEnabled=true;
 function message(text){status.textContent=`${displayId} · ${text}`;}
 function notice(text){chrome.setPlaying(false);screen.replaceChildren();const box=document.createElement('div');box.className='notice';const title=document.createElement('h1');title.textContent='kream';const p=document.createElement('p');p.textContent=text;box.append(title,p);screen.append(box);}
+
+// P01 UHD trial: keep the verified cached original and resample once locally.
+// A failure or unsupported canvas leaves the original image untouched.
+function p01UhdFrame(image,item,manifest){
+ if(!p01QualityEnabled||displayId!=='P01'||manifest.orientation!=='landscape'||(manifest.fit||'contain')!=='contain'||item.width<3840||item.height<2160)return image;
+ try{
+  const w=image.naturalWidth,h=image.naturalHeight;
+  if(!w||!h||w<3840||h<2160)return image;
+  const canvas=document.createElement('canvas');canvas.width=3840;canvas.height=2160;
+  const ctx=canvas.getContext('2d');if(!ctx)return image;
+  const scale=Math.min(canvas.width/w,canvas.height/h),dw=Math.round(w*scale),dh=Math.round(h*scale);
+  ctx.fillStyle='#15110f';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  ctx.drawImage(image,Math.round((canvas.width-dw)/2),Math.round((canvas.height-dh)/2),dw,dh);
+  canvas.style.position='absolute';canvas.style.width='100%';canvas.style.height='100%';canvas.style.objectFit='contain';
+  canvas.setAttribute('role','img');canvas.setAttribute('aria-label','UHD menu');
+  return canvas;
+ }catch{return image;}
+}
+
 async function show(){
  clearTimeout(timer);if(!active?.manifest?.items?.length)return;
  const portrait=active.manifest.orientation==='portrait'&&innerWidth>innerHeight;screen.style.inset=portrait?'auto':'0';screen.style.width=portrait?'100vh':'100%';screen.style.height=portrait?'100vw':'100%';screen.style.left=portrait?'50%':'0';screen.style.top=portrait?'50%':'0';screen.style.transform=portrait?'translate(-50%,-50%) rotate(90deg)':'none';
  const item=active.manifest.items[index],oldURL=assetURL;
  try{const url=await cache.asset(item);if(stopped){URL.revokeObjectURL(url);return;}assetURL=url;const el=document.createElement(item.kind==='video'?'video':'img');el.style.objectFit=active.manifest.fit||'contain';
   if(item.kind==='video'){el.muted=true;el.autoplay=true;el.playsInline=true;el.loop=false;el.onended=next;el.onerror=()=>{message('Media unavailable · trying next item');timer=setTimeout(next,1500);};}
-  const activate=()=>{screen.replaceChildren(el);chrome.setPlaying(true);if(oldURL)URL.revokeObjectURL(oldURL);timer=setTimeout(next,item.seconds*1000);};
+  const activate=()=>{const frame=item.kind==='image'?p01UhdFrame(el,item,active.manifest):el;screen.replaceChildren(frame);chrome.setPlaying(true);if(oldURL)URL.revokeObjectURL(oldURL);if(!(displayId==='P01'&&item.kind==='image'&&active.manifest.items.length===1))timer=setTimeout(next,item.seconds*1000);};
   if(item.kind==='image'){el.onload=activate;el.onerror=()=>{URL.revokeObjectURL(url);message('Keeping last menu · unable to decode image');timer=setTimeout(next,3000);};}else{el.onloadeddata=()=>{activate();el.play().catch(()=>tapToPlay(el));};}el.src=url;
  }catch{message('Keeping last menu · cached item unavailable');timer=setTimeout(next,3000);}
 }
@@ -43,6 +63,7 @@ async function start(){
  if(!/^[DMRPT]\d{2,4}$/.test(displayId)||!key){notice('Open ops.kreamtoronto.com/tv to connect this screen.');message('Not paired');return;}
  if(demo){const tag=document.createElement('div');tag.className='preview-tag';tag.textContent='LOCAL TV TEST · NOT A STORE TV';document.body.append(tag);const b=document.createElement('button');b.textContent='Test offline';b.onclick=()=>{offlineTest=!offlineTest;b.textContent=offlineTest?'Reconnect':'Test offline';poll();};controls.append(b);}
  const fullscreen=document.createElement('button');fullscreen.textContent='Full screen';fullscreen.onclick=()=>{document.documentElement.requestFullscreen?.().catch(()=>message('Use the TV browser’s full-screen setting'));};controls.append(fullscreen);
+ if(displayId==='P01'){const quality=document.createElement('button');quality.textContent='4K test · switch to original';quality.onclick=()=>{p01QualityEnabled=!p01QualityEnabled;quality.textContent=p01QualityEnabled?'4K test · switch to original':'Original · switch to 4K test';show();};controls.append(quality);}
  try{active=await cache.current(displayId);if(active)await show();}catch{/* Fresh device or unavailable cache. */}
  await poll();setInterval(poll,30000);addEventListener('online',poll);addEventListener('offline',()=>message(active?`Offline · keeping v${active.version}`:'Offline'));
  if(demo&&ledger.channel)ledger.channel.onmessage=()=>{if(!polling)poll();};
